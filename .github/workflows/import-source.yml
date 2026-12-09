@@ -1,0 +1,85 @@
+name: Import verified Fixora source
+on:
+  push:
+    branches: [main]
+    paths: [Fixora_V0.1.0_Final_Verification_Source.zip]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: fixora-source-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.repository == 'mdkawser540rk2-cell/Fixora' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+      - name: Verify and import the exact source ZIP
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import hashlib, stat, zipfile
+          archive = Path('Fixora_V0.1.0_Final_Verification_Source.zip')
+          expected = '1ef0f5a7c1d217fd52222f691d84de2fa32cae57532c5630babc18eb190313f1'
+          digest = lambda data: hashlib.sha256(data).hexdigest()
+          assert digest(archive.read_bytes()) == expected, 'Wrong source archive SHA-256'
+          manifest = 'SOURCE_SHA256SUMS.txt'
+          workflow = '.github/workflows/verify.yml'
+          importer = '.github/workflows/import-source.yml'
+          files = {}
+          with zipfile.ZipFile(archive) as z:
+              for item in z.infolist():
+                  p = PurePosixPath(item.filename)
+                  assert p.parts[0] == 'Fixora' and len(p.parts) > 1
+                  assert not p.is_absolute() and not {'..', '.git'}.intersection(p.parts)
+                  assert not item.is_dir() and not stat.S_ISLNK(item.external_attr >> 16)
+                  name = '/'.join(p.parts[1:])
+                  assert name not in files and name != importer
+                  files[name] = (z.read(item), item.external_attr >> 16)
+          assert len(files) == 76
+          sums = {}
+          for line in files[manifest][0].decode().splitlines():
+              sha, name = line.split('  ', 1)
+              assert name not in sums
+              sums[name] = sha
+          assert sums.keys() == files.keys() - {manifest}
+          for name, sha in sums.items():
+              assert digest(files[name][0]) == sha, name
+          original, mode = files[workflow]
+          patched = original.replace(b'  push:\n', b"  push:\n    paths-ignore:\n      - 'Fixora_V0.1.0_Final_Verification_Source.zip'\n", 1)
+          assert patched != original and Path(workflow).read_bytes() == patched
+          files[workflow] = (patched, mode)
+          for name, (data, mode) in files.items():
+              target = Path(name)
+              if target.exists():
+                  assert target.is_file() and not target.is_symlink(), name
+                  old = target.read_bytes()
+                  assert old == data or (name == 'README.md' and old == b'# Fixora'), 'Existing file conflict: ' + name
+          files[importer] = (Path(importer).read_bytes(), 0o644)
+          files[manifest] = (''.join(digest(data) + '  ' + name + '\n' for name, (data, _) in sorted(files.items()) if name != manifest).encode(), 0o644)
+          for name, (data, mode) in files.items():
+              target = Path(name)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+              target.chmod(0o755 if mode & 0o111 else 0o644)
+          archive.unlink()
+          print('Verified original 76 files; imported with CI-only trigger adjustment and importer provenance.')
+          PY
+          sha256sum -c SOURCE_SHA256SUMS.txt
+      - name: Commit source atomically (no force push)
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git -c core.whitespace=trailing-space,space-before-tab,cr-at-eol diff --cached --check
+          git commit -m 'Import verified Fixora V0.1.0 source'
+          git push origin HEAD:refs/heads/main
+      - name: Dispatch Android build and emulator verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run verify.yml --ref main --repo "$GITHUB_REPOSITORY"
