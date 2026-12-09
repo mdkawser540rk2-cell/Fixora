@@ -47,7 +47,7 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.runner)
     debugImplementation(libs.compose.tooling)
-    debugImplementation(libs.compose.test.manifest)
+    // FoundationTest launches MainActivity directly; no test-only activity in the APK.
 }
 
 // CI only: export the actual selected versions, not the version catalog's requests.
