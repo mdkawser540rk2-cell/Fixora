@@ -1,0 +1,11 @@
+test_advisory (test_dependency_audit.AuditTest.test_advisory) ... ok
+test_clean (test_dependency_audit.AuditTest.test_clean) ... ok
+test_empty (test_dependency_audit.AuditTest.test_empty) ... ok
+test_pagination (test_dependency_audit.AuditTest.test_pagination) ... ok
+test_partial (test_dependency_audit.AuditTest.test_partial) ... ok
+test_unknown (test_dependency_audit.AuditTest.test_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK

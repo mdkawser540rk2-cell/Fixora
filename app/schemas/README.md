@@ -1,0 +1,1 @@
+Room schema export is enabled (KSP, database version 1). No generated JSON is included because Android KSP did not run here. After CI build succeeds, retrieve `app/schemas/com.fixora.app.data.FixoraDb/1.json` from the evidence artifact and commit it unchanged before Batch 02; validate generated schema and migration tests. Do not invent the identity hash.

@@ -1,0 +1,20 @@
+# Fixora — Handoff
+Project: Fixora | Version: V0.1.0 | Batch 01 Foundation & Premium Brand UI. Base: Blueprint V1.0, new source; no repository commit. Current source hash: see external ZIP SHA-256 file; internal SOURCE_SHA256SUMS.txt records each source file (self excluded). No GitHub push.
+
+Toolchain: minSdk26, compile/target36, JDK17, AGP8.13.2, Gradle8.13, Kotlin2.2.21/KSP2.2.21-2.0.5. Provisional `com.fixora.app`; `.debug` suffix. versionCode 1. Latest API37 not selected, rationale DECISIONS. No production key or APK. Brand mark pending approval.
+
+Implemented foundation only: native theme and five destinations, BN/EN, light/dark/system, onboarding, local preferences and Room v1 scan/result foundation, read-only actual history state, provider interfaces, no fake production providers, offline default, CI scaffold. F01–F12 functional features not marked complete. No UI screenshot path (not run). Debug-only preview file in `app/src/debug/.../Previews.kt`. Schema 1 newly created; no prior migrations; KSP-generated schema must be captured and committed after first successful CI. Zero source-manifest permissions; dependency graph/merged manifest not audited yet. Full result table in `docs/TEST_REPORT.md`, `docs/BATCH01_ACCEPTANCE.csv`, original matrix unchanged.
+
+**Batch 01 gate BLOCKED:** actual JVM core smoke 10/10 and static checks 21/21 passed; Gradle bootstrap failed DNS, Android build/lint/JUnit/instrumented/device/visual/security dependency scan NOT RUN. Do not claim ready to install. No APK, no cert. CI workflow defined not executed. Wrapper JAR absent; generated/verified in CI. Dependency lock/verification metadata absent pending resolution. No release secrets.
+
+## Next action (Batch 01 verification)
+Owner provides repository or uploads source, triggers CI with free quota, shares logs, confirms proposed ID/brand and SDK choice. Resolve all build errors; obtain verified wrapper/schema, build + lint debug/release + unit tests + emulator test + owner phone screenshots. Audit actual merged manifest, dependency tree/advisories and licenses. Review UX01 at 320dp/large text and language/theme. Only then close Batch 01.
+
+## Next planned development (do not start before exit gate)
+V0.2.0 — Batch 02 Core diagnostics (F01/F02/F03/F04/F11). Add BatteryManager and sticky intent, RAM/StatFs/storage and device facts, API guards, nullable unsupported results, bounded cancellable scan, repeated tap guard, immutable Room snapshot, coverage, real history. No hardware sensors requiring permission, APK, Fix guides or export until assigned batches. Preserve package/signing, settings, prior features and schema; add migration if needed. Update matrix with actual API/device/log.
+
+## New chat command after verification
+> Fixora V0.1.0 Batch 01 verification সম্পন্ন করুন। সংযুক্ত Source ZIP ও Blueprint, HANDOFF.md, CI logs এবং actual device evidence যাচাই করুন। Build/Lint/Unit/Emulator/Locale/Theme/Security gate-এর FAIL/NOT RUN সমাধান করুন। Verified wrapper ও Room schema commit করুন; কোনো অসম্পূর্ণ ফলাফলকে PASS বলবেন না। Batch 01 gate পাসের পরে শুধু V0.2.0 Batch 02 Core Diagnostics (F01/F02/F03/F04/F11) শুরু করুন। বিদ্যমান brand, settings, data schema ও package/signing identity অক্ষত রাখুন; পরবর্তী source ZIP ও handoff দিন।
+
+## Final verification preparation — revision 2
+GitHub connector repository listing succeeded for both linked accounts; neither exposes a Fixora repository. No upload, CI run or APK. Local DNS still fails. Added CI schema existence/JSON gate, resolved Maven inventory and fail-closed OSV querybatch audit, audit parser tests, locale/theme screenshot instrumentation, and screenshot artifact retrieval. No production Kotlin/resources/schema/permissions/signing changes. See docs/FINAL_VERIFICATION.md for exact evidence and limits. All prior Android/visual/device gates remain open. Owner must supply a newly created or existing accessible Fixora repository URL, with permission to upload workflows; verify free Actions allowance before running. Do not start V0.2.0 before the gate passes.

@@ -1,0 +1,17 @@
+check,status,evidence
+B01-SCOPE,PASS,docs/DECISIONS.md
+B01-STATIC,PASS,docs/evidence/static-checks.txt
+B01-CORE,PASS,docs/evidence/contract-smoke.txt
+B01-BOOTSTRAP,FAIL_ENVIRONMENT,docs/evidence/android-build-attempt.txt
+B01-BUILD,NOT_RUN,Gradle DNS unavailable
+B01-LINT,NOT_RUN,Gradle DNS unavailable
+B01-JUNIT,NOT_RUN,Gradle DNS unavailable
+B01-ROOM-DATASTORE,NOT_RUN,No emulator or SDK
+B01-MERGED-SECURITY,NOT_RUN,No APK
+B01-DEPENDENCY-AUDIT,NOT_RUN,No dependency resolution
+UX01,NOT_RUN,No Android runtime
+B01-SCREENSHOT,NOT_RUN,No Android renderer
+B01-DEVICE,NOT_RUN,Owner device not connected
+B01-AUDIT-PARSER,PASS,docs/evidence/final-verification/audit-script-tests.txt
+B01-CI,NOT_RUN,Fixora repository not accessible
+B01-OSV-LIVE,NOT_RUN,No resolved dependency inventory

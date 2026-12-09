@@ -1,0 +1,668 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fixora — Master Blueprint</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f7f5;color:#172c27;font:16px/1.75 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:22px 18px 48px}header{padding:24px 0;border-bottom:2px solid #17634f}h1,h2,h3{line-height:1.35}header h1{font-size:36px;margin:0}h1{font-size:27px}h2{font-size:21px;margin-top:27px}h3{font-size:17px}section{border-bottom:1px solid #d9e2dc;padding:18px 0 26px}a{color:#17634f;overflow-wrap:anywhere}nav{background:white;border:1px solid #d9e2dc;border-radius:12px;padding:14px 20px;margin:20px 0}nav ul{padding-left:20px}table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:14px 0;font-size:14px}th,td{min-width:85px;padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #d9e2dc}th{background:#e7eee9;font-weight:650}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e7eee9;padding:14px;border-radius:8px;font-size:13px}code{overflow-wrap:anywhere}blockquote{margin:14px 0;border-left:3px solid #17634f;background:#e7eee9;padding:12px 16px}li{margin:5px 0}.back{font-size:13px}header p{color:#51645c}.links{display:flex;gap:12px;flex-wrap:wrap}.links a{padding:8px 12px;border:1px solid #17634f;border-radius:6px;text-decoration:none}@media(max-width:480px){main{padding:16px}header h1{font-size:30px}h1{font-size:24px}th,td{padding:8px}}@media print{body{background:white}nav,.back{display:none}section{break-before:page}table{display:table;font-size:10pt}}</style></head><body><main id="top"><header><h1>Fixora</h1><p>Project blueprint / 1.0 · 09 December 2026<br>Offline Android diagnostics &amp; repair assistant</p><div class="links"><a href="10_UI_REFERENCE.html">UI reference</a><a href="09_NEW_CHAT_HANDOFF.md">New chat command</a><a href="acceptance_matrix.csv">QA matrix</a></div></header><nav><strong>সূচিপত্র</strong><ul><li><a href="#doc0">00 README</a></li><li><a href="#doc1">01 PRODUCT SCOPE</a></li><li><a href="#doc2">02 BRAND UI UX</a></li><li><a href="#doc3">03 FEATURE SPEC</a></li><li><a href="#doc4">04 ARCHITECTURE DATA</a></li><li><a href="#doc5">05 SECURITY PRIVACY</a></li><li><a href="#doc6">06 ROADMAP</a></li><li><a href="#doc7">07 QA RELEASE</a></li><li><a href="#doc8">08 SOURCES COST</a></li><li><a href="#doc9">09 NEW CHAT HANDOFF</a></li></ul></nav><section id="doc0"><h1>Fixora — Project Blueprint 1.0</h1>
+<p><strong>তারিখ:</strong> ৯ ডিসেম্বর ২০২৬ | <strong>অবস্থা:</strong> Design &amp; engineering specification; production code নয়।</p>
+<p>Fixora একটি native Android diagnostics, troubleshooting এবং used-phone inspection toolkit। লক্ষ্য: সমস্যার কারণ বোঝা, নিরাপদ সমাধানের ধাপ এবং পুনরায় পরীক্ষা। কোনো ভুয়া booster, cleaner, AI diagnosis বা repair claim থাকবে না। Backend, account, paid API, subscription এবং বাধ্যতামূলক internet ছাড়া মূল ফিচার চলবে।</p>
+<h2>কীভাবে ব্যবহার করবেন</h2>
+<ol>
+<li>ZIP extract করে <code>FIXORA_MASTER_BLUEPRINT.html</code> Chrome বা অন্য browser-এ খুলুন। ইন্টারনেট ছাড়াও ডকুমেন্ট পড়া যাবে।</li>
+<li>নতুন ChatGPT চ্যাটে এই মূল ZIP সংযুক্ত করুন। <code>09_NEW_CHAT_HANDOFF.md</code>-এর Batch 01 command পাঠান।</li>
+<li>প্রতি ব্যাচে সর্বশেষ source ZIP বা repository commit এবং <code>HANDOFF.md</code> ব্যবহার করুন; প্রাথমিক blueprint অক্ষত রাখুন।</li>
+<li>একটি ব্যাচ যাচাই না হলে পরের ব্যাচ শুরু করা যাবে না। অসম্পূর্ণ ফিচার production UI-তে চালু করা যাবে না।</li>
+</ol>
+<h2>ফাইল ম্যাপ</h2>
+<table>
+<thead>
+<tr>
+  <th>ফাইল</th>
+  <th>উদ্দেশ্য</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>01_PRODUCT_SCOPE.md</td>
+  <td>সমস্যা, লক্ষ্য, non-goals, MVP ও বাজার যাচাই</td>
+</tr>
+<tr>
+  <td>02_BRAND_UI_UX.md</td>
+  <td>প্রিমিয়াম ব্র্যান্ড, ডিজাইন টোকেন, screen-by-screen UX</td>
+</tr>
+<tr>
+  <td>03_FEATURE_SPEC.md</td>
+  <td>১২টি মডিউল, capability ও acceptance</td>
+</tr>
+<tr>
+  <td>04_ARCHITECTURE_DATA.md</td>
+  <td>Android architecture, models, data, offline implementation</td>
+</tr>
+<tr>
+  <td>05_SECURITY_PRIVACY.md</td>
+  <td>permissions, APK, export, signing, privacy</td>
+</tr>
+<tr>
+  <td>06_ROADMAP.md</td>
+  <td>৮টি বড় ব্যাচ, dependency ও release gates</td>
+</tr>
+<tr>
+  <td>07_QA_RELEASE.md</td>
+  <td>বাস্তব পরীক্ষা, CI, Android-only release workflow</td>
+</tr>
+<tr>
+  <td>08_SOURCES_COST.md</td>
+  <td>অফিসিয়াল রেফারেন্স, খরচ ও distribution caveat</td>
+</tr>
+<tr>
+  <td>09_NEW_CHAT_HANDOFF.md</td>
+  <td>নতুন চ্যাটের command, per-batch handoff</td>
+</tr>
+<tr>
+  <td>10_UI_REFERENCE.html</td>
+  <td>ব্র্যান্ডের চারটি illustrative screen, offline</td>
+</tr>
+<tr>
+  <td>design_tokens.json</td>
+  <td>machine-readable UI tokens</td>
+</tr>
+<tr>
+  <td>acceptance_matrix.csv</td>
+  <td>feature-level traceability ও test matrix</td>
+</tr>
+<tr>
+  <td>FIXORA_MASTER_BLUEPRINT.html</td>
+  <td>উপরের Markdown নথিগুলোর একত্রিত offline reader</td>
+</tr>
+</tbody>
+</table>
+<p><strong>সিদ্ধান্তের অবস্থান:</strong> Fixora নাম, proposed palette ও package ID placeholder; নাম/ট্রেডমার্ক/প্যাকেজ availability যাচাই বা owner approval ছাড়া final নয়। MVP scope প্রথম ব্যাচে স্থির করতে হবে। কোনো কোড, APK বা GitHub push এই ডকুমেন্টের মাধ্যমে সম্পন্ন হয়নি।</p>
+<p class="back"><a href="#top">↑ সূচিতে ফিরে যান</a></p></section><section id="doc1"><h1>01 — Product requirements</h1>
+<h2>1. উদ্দেশ্য ও positioning</h2>
+<p>Fixora: “Check your phone. Know what to do.” / “ফোন পরীক্ষা করুন, সমাধান জানুন।”
+সমস্যা-কেন্দ্রিক flow: symptom → observable facts → possible causes → actionable steps → re-test → saved report। Technical facts এবং সম্ভাব্য ব্যাখ্যা আলাদা থাকবে। ফোনের স্বাস্থ্য সম্পর্কে মনগড়া ০–১০০ স্কোর বাদ; test coverage এবং warning count দেখানো হবে।</p>
+<h2>2. ব্যবহারকারী</h2>
+<ul>
+<li>সাধারণ Android ব্যবহারকারী: চার্জ, ইন্টারনেট, নোটিফিকেশন, গরম হওয়া, স্টোরেজ বা APK install সমস্যা।</li>
+<li>পুরোনো ফোনের ক্রেতা/বিক্রেতা: guided functional inspection, shareable report; authenticity বা warranty certification নয়।</li>
+<li>ডেভেলপার/টেকনিশিয়ান: APK signature, version, compatibility, system facts; source code malware scanner নয়।</li>
+</ul>
+<h2>3. Release priorities</h2>
+<table>
+<thead>
+<tr>
+  <th>Priority</th>
+  <th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>P0</td>
+  <td>Local scan, device facts, battery/storage/RAM, guided hardware, network facts, APK inspector, offline fix guides, used phone report, local history, BN/EN, privacy, export/restore</td>
+</tr>
+<tr>
+  <td>P1</td>
+  <td>Selected-file duplicates, optional battery sampling and notifications, enhanced inspection, additional OEM guides, comparison reports; কেবল reliable implementation ও policy review হলে</td>
+</tr>
+<tr>
+  <td>Deferred</td>
+  <td>Cloud sync, user account, AI API, ad SDK, subscriptions, public speed-test backend, remote repair, continuous tracking, broad package/storage visibility</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Product principles</h2>
+<ul>
+<li>No fake values: unsupported/unavailable/permission denied/skipped are distinct; zero is not a fallback.</li>
+<li>Never silently alter settings or delete files. System settings may be opened only after user action.</li>
+<li>No account, root, device admin, accessibility service, all-files access or persistent overlay in V1.</li>
+<li>Offline core; network tests explicitly opt-in with endpoint disclosure; if no internet, other modules still work.</li>
+<li>বাংলা default on first install unless system language choice design selects English; Settings থেকে স্বাধীনভাবে বদলানো যাবে। Locale-safe dates, digits, units and plural handling.</li>
+<li>Single primary action per screen; user control over reports, deletion, monitoring and sharing.</li>
+</ul>
+<h2>5. Market validation (before claiming demand)</h2>
+<p>কমপক্ষে ১০ জন সাধারণ ব্যবহারকারী ও ৫ জন used-phone buyer/technician-এর সমস্যা শুনুন। ৫টি common task দিয়ে usability test: scan, notification guide, APK compare, touch test, report share। লক্ষ্য ≥80% unassisted task success (pilot target, verified result নয়)। প্রতিযোগীর actual Play listing, recent reviews এবং permissions যাচাই; download/rank দাবি যাচাই ছাড়া নয়। Feedback opt-in; analytics SDK default off।</p>
+<h2>6. Success and scope guard</h2>
+<p>V1 release must demonstrate no crash in tested flows, all P0 acceptance gates, stable update with prior data, no sensitive identifiers in default report, readable UI at large text size and no invented health claims. No guaranteed revenue or download number. First publish free/no ads; later monetization separately approved.</p>
+<p class="back"><a href="#top">↑ সূচিতে ফিরে যান</a></p></section><section id="doc2"><h1>02 — Brand &amp; premium human-designed UI/UX</h1>
+<h2>1. Visual direction</h2>
+<p>A practical precision instrument, not a template dashboard. Brand personality: calm, trustworthy, compact, helpful. Clean warm-white background, deep teal ink, one restrained accent. No gradient blobs, glassmorphism, neon, giant decorative hero, emoji navigation, repetitive rounded cards, AI sparkle icons, animated fake scanning or marketing copy inside utility screens. No decorative health gauge. Use purposeful whitespace, aligned edges, clear hierarchy and human-written copy. Premium means quality and clarity, not visual noise.</p>
+<table>
+<thead>
+<tr>
+  <th>Token</th>
+  <th>Light</th>
+  <th>Dark</th>
+  <th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Background</td>
+  <td>#F5F7F5</td>
+  <td>#101715</td>
+  <td>Main canvas</td>
+</tr>
+<tr>
+  <td>Surface</td>
+  <td>#FFFFFF</td>
+  <td>#18221F</td>
+  <td>Sheets / active groups</td>
+</tr>
+<tr>
+  <td>Ink</td>
+  <td>#172C27</td>
+  <td>#EAF2EE</td>
+  <td>Primary text</td>
+</tr>
+<tr>
+  <td>Muted</td>
+  <td>#51645C</td>
+  <td>#A9BAB2</td>
+  <td>Supporting text</td>
+</tr>
+<tr>
+  <td>Primary</td>
+  <td>#17634F</td>
+  <td>#8DD9B9</td>
+  <td>Main action, selection</td>
+</tr>
+<tr>
+  <td>On primary</td>
+  <td>#FFFFFF</td>
+  <td>#122B21</td>
+  <td>Action text</td>
+</tr>
+<tr>
+  <td>Border</td>
+  <td>#D9E2DC</td>
+  <td>#34433D</td>
+  <td>Dividers</td>
+</tr>
+<tr>
+  <td>Warning text</td>
+  <td>#815500</td>
+  <td>#F4CC80</td>
+  <td>Check required</td>
+</tr>
+<tr>
+  <td>Error text</td>
+  <td>#A52B35</td>
+  <td>#FFB4AB</td>
+  <td>Problem detected</td>
+</tr>
+<tr>
+  <td>Success text</td>
+  <td>#17634F</td>
+  <td>#8DD9B9</td>
+  <td>Confirmed normal</td>
+</tr>
+</tbody>
+</table>
+<p>Typography: Android system sans, Bengali fallback verified on device; optionally bundle Noto Sans Bengali only with OFL license and review APK size. 28sp screen title, 22sp key metric, 18sp section title, 16sp body, 14sp row support, 12sp metadata; no tiny labels for essential info. BN line height ~1.5; use tabular numerals where supported. Spacing 4/8/12/16/20/24/32dp; content padding 20dp (16dp compact), dividers rather than excessive cards. Shape 8dp controls, 12dp grouped surfaces, 16dp sheets; icons 24dp consistent outline, 48dp touch targets. Brand mark concept: single continuous F/diagnostic line, no shield-plus-sparkle cliché; final vector asset after owner approval. Launcher adaptive icon foreground + solid background, monochrome variant when supported. No dynamic color by default to preserve brand; optional later.</p>
+<h2>2. Navigation / screen hierarchy</h2>
+<p>Five bottom destinations: Home, Tests, Fix, Reports, Settings. BN: হোম, পরীক্ষা, সমাধান, রিপোর্ট, সেটিংস. Header has wordmark/title only plus context-specific action (help/export only where relevant). No duplicate Settings in header. Secondary screens use back arrow and title; bottom nav hidden for focused tests, file picker, inspection steps; preserve navigation state. Edge-to-edge safe insets; content never obscured by keyboard or gesture bar. Search belongs in Fix center, not global header. Large screens use rail / two-pane where appropriate; no landscape clipping.</p>
+<table>
+<thead>
+<tr>
+  <th>Screen</th>
+  <th>Content order / emphasis</th>
+  <th>Interaction &amp; fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Onboarding</td>
+  <td>Wordmark → what it can/cannot do → language → start</td>
+  <td>No forced registration, no blanket permissions; skip</td>
+</tr>
+<tr>
+  <td>Home</td>
+  <td>Title → last check summary → primary scan CTA → issues to review → common actions → recent report</td>
+  <td>First launch says “এখনও পরীক্ষা করা হয়নি”; no dummy metrics</td>
+</tr>
+<tr>
+  <td>Scan running</td>
+  <td>Current test + completed/total + cancel</td>
+  <td>Real progress only; cancel preserves completed results as partial; no full-screen spinner forever</td>
+</tr>
+<tr>
+  <td>Scan result</td>
+  <td>Counts by status → highest-priority issues → measured facts and timestamp → re-test / details</td>
+  <td>Unknown separate; no score; show actual coverage</td>
+</tr>
+<tr>
+  <td>Tests hub</td>
+  <td>Featured guided inspection → grouped device/battery/storage/network/APK/hardware/security rows</td>
+  <td>Search optional; permissions on demand only</td>
+</tr>
+<tr>
+  <td>Battery</td>
+  <td>Charge value and charging state → temp/voltage/current if available → history → relevant fixes</td>
+  <td>“তথ্য পাওয়া যায়নি”, chart only after real samples</td>
+</tr>
+<tr>
+  <td>Storage</td>
+  <td>Used/free + volume name → selected files and filters → review selection</td>
+  <td>Never show fake category breakdown; preview before delete, system consent</td>
+</tr>
+<tr>
+  <td>Hardware</td>
+  <td>Checklist + expected time as optional estimate → selected test</td>
+  <td>Step wizard; instruction, actual stimulus, explicit pass/fail/skip; stop camera/audio immediately</td>
+</tr>
+<tr>
+  <td>Touch/display</td>
+  <td>Fullscreen test canvas, clear exit affordance</td>
+  <td>No lock-in; safe brightness; dead pixels user-verified</td>
+</tr>
+<tr>
+  <td>Network</td>
+  <td>Connection facts → explicit online test → result + endpoint/time → guide</td>
+  <td>Offline/captive portal/timeout distinct; no “internet booster”</td>
+</tr>
+<tr>
+  <td>APK inspector</td>
+  <td>Select APK → summary → signing/compatibility details → compare</td>
+  <td>Show signer vs cryptographic verification separately; never auto-install</td>
+</tr>
+<tr>
+  <td>Fix center</td>
+  <td>Search → common symptoms → categories</td>
+  <td>Human-written local guides, no pretend AI chat</td>
+</tr>
+<tr>
+  <td>Fix guide</td>
+  <td>Symptom → what checked → likely causes → steps → retest</td>
+  <td>Settings intent with fallback; user can mark resolved/not resolved</td>
+</tr>
+<tr>
+  <td>Inspection</td>
+  <td>New inspection → numbered checklist → report preview</td>
+  <td>Pause/resume; skipped ≠ passed; explicitly not certified</td>
+</tr>
+<tr>
+  <td>Reports</td>
+  <td>Recent reports list with date/type/status; filter</td>
+  <td>Empty state suggests first scan; preview, share, export, delete</td>
+</tr>
+<tr>
+  <td>Settings</td>
+  <td>Language, theme, accessibility, monitoring opt-in, privacy/data, about/licenses</td>
+  <td>Clear data confirmation; backup/restore; no hidden telemetry</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Copy, feedback and accessibility</h2>
+<p>Status labels: স্বাভাবিক / নজর দিন / সমস্যা পাওয়া গেছে / তথ্য পাওয়া যায়নি / অনুমতি নেই / পরীক্ষা হয়নি. Color plus icon plus label, never color alone. Say “চার্জিং কারেন্ট এই ফোনে পাওয়া যায়নি” not “AI is analyzing”. Avoid blame and unsupported urgency. Errors explain next step; snackbar only for transient confirmations; inline message for recoverable errors; destructive action requires confirmation. Loading uses real progress and reasonable cancel/timeout. No generic “Something went wrong” when a precise reason exists. TalkBack labels/state descriptions, logical focus order, 48dp targets, 4.5:1 normal-text contrast target, large-font layout (up to 200%), reduced motion, no required animation. Locale switching retains current task. Use system dialogs for permissions and file picking.</p>
+<h2>4. Design implementation contract</h2>
+<p>Create theme + tokens + reusable <code>PrimaryAction</code>, <code>StatusLabel</code>, <code>DiagnosticRow</code>, <code>SectionHeader</code>, <code>EmptyState</code>, <code>PermissionExplanation</code>, <code>ResultSummary</code>, <code>TestStep</code>, <code>ReportRow</code>. Use previews for normal/loading/empty/denied/unsupported/error/long BN and light/dark. Snapshot screens with fake providers only in debug/test; no demo values in release. Elevation 0–2dp, no shadows on every item. Motion 120–220ms when meaningful, honor animator scale; no infinite decorative animation. Verify at 320dp and 360–480dp, tablet, font scaling, landscape, TalkBack. Review screenshots at each batch; don't postpone design quality to final batch. <code>10_UI_REFERENCE.html</code> is a layout/copy reference, not final app or production code.</p>
+<p class="back"><a href="#top">↑ সূচিতে ফিরে যান</a></p></section><section id="doc3"><h1>03 — Functional specification</h1>
+<p>Status contract: NORMAL, REVIEW, ISSUE, UNAVAILABLE, DENIED, SKIPPED, ERROR; RUNNING is transient. Each result has source, value/unit if present, timestamp, support reason, method (automatic/manual), and guide IDs. A test passed only for its stated scope. Never infer whole-device health from one metric.</p>
+<h2>F01 — Smart scan</h2>
+<p>User initiates; check battery, memory, storage, power saver, thermal, connection, patch date, screen lock where available. Parallel bounded I/O, cancellation, no camera/mic auto-run. Show coverage counts and next actions. Re-scan creates new snapshot or explicit retest linked to prior issue. No percentage health score. Acceptance: airplane mode and denied/unsupported sources don't crash; identical taps don't start duplicate scan; canceled scan labeled partial.</p>
+<h2>F02 — Battery doctor</h2>
+<p>BatteryManager + ACTION_BATTERY_CHANGED: charge %, status, plugged type, voltage (mV), temp (tenths °C), platform-reported health enum. Current/charge counter/cycle count and time-to-full only when supported; check sentinel values, API level and vendor reliability. Power estimate uses voltage × current with correct sign/units and label estimated. No lifetime health % derived from current charge or guessed capacity. Battery history records timestamped samples only while monitoring enabled; foreground updates and optional inexact WorkManager snapshots; gaps and stale values explicit. 80% alert P1 best-effort, not exact and not guaranteed under force stop/Doze; notification permission if needed. Temperature warning uses platform thermal status/context; conservative configurable guide, not a hardware safety certification. Acceptance: unsupported property and charge/discharge sign fixtures; no active sampling after disabling; no wakelock loop.</p>
+<h2>F03 — Storage analyzer</h2>
+<p>StatFs / StorageManager: internal volume capacity, free, used; distinguish allocatable/free semantics and volumes, no double-count. User-picked files via SAF or photo picker; show size, type, large file filters. Exact duplicates (P1): group by size then streaming SHA-256 of selected files; no similarity claim or full device scan. Confirm deletion using supported provider/system UI, handle read-only/cancel/partial failure and re-query. No own cloud uploads, broad storage permissions or hidden files claim. Acceptance: invalid URI, large file, revoked grant, cancel, duplicate originals not automatically removed.</p>
+<h2>F04 — Performance &amp; device facts</h2>
+<p>ActivityManager.MemoryInfo, Build, SystemClock, Display/Window APIs, PowerManager: available/total memory, low-memory flag, ABI, CPU core count as available to process, Android/build, display resolution/density/refresh, uptime, thermal status API 29+, power saver. GPU renderer via optional safe GL context; CPU freq/temp and chipset exact name only when public supported source exists; show unavailable otherwise. No RAM boost, task killing or per-app usage permission in V1. Acceptance: low RAM device, unsupported sensor and API, multi-window/refresh variation.</p>
+<h2>F05 — Guided hardware diagnostics</h2>
+<p>Touch grid &amp; multi-touch (app receives events only; can't guarantee entire digitizer); display solid color screens with user confirmation; CameraX front/back preview, flashlight only if supported, mic record/play short local clip with consent, speaker sample volume user-adjustable, vibration test, accelerometer/gyro/light/proximity/magnetometer if present, volume keys optional, charging state, Wi-Fi/Bluetooth/NFC presence, GPS only on demand with location permission, biometric availability via BiometricManager (not hardware certification). No saving images/audio by default; stop/release sensors, camera/mic on back/background, delete temporary audio. No covert recording. Tests with missing hardware marked UNAVAILABLE; passive hardware presence not equal to passed. Acceptance: permission denial, interrupted call/lifecycle, camera busy, sensor absent, cancel, back exit.</p>
+<h2>F06 — Network doctor</h2>
+<p>ConnectivityManager / NetworkCapabilities: transport, validated connection, metered status, VPN/captive portal where reported. Show Wi-Fi signal only if available/allowed; no SSID/MAC by default. Optional DNS and HTTPS timing against clearly shown endpoint chosen by developer/user; no host operated by Fixora; strict timeout, cancel, no retry storm, no device IDs in request. TCP/HTTPS timing not ICMP ping; no packet-loss claims from HTTP alone. No speed test P0; any future throughput test needs explicit data use/endpoint terms. Acceptance: offline, captive portal, blocked DNS, timeout, VPN; distinguish network validation from external test.</p>
+<h2>F07 — Security &amp; privacy</h2>
+<p>Report security patch date (not CVE vulnerability verdict), secure lock state via KeyguardManager where supported, encryption status via public APIs if supported, developer settings only if readable, biometric availability, own app permissions and user-facing system settings. No scanning private app files, IMEI, serial, installed-app inventory, malware detection or automatic security verdict. Acceptance: unknown patch date/permissions visible, no sensitive IDs in report.</p>
+<h2>F08 — APK installation doctor</h2>
+<p>Use ACTION_OPEN_DOCUMENT for local APK; bounded copy into app cache with available-space check; inspect using PackageManager archive metadata and a reviewed, compatible cryptographic verifier (e.g. Android apksig library if Android-runtime tests pass). Treat untrusted APK as data, never execute, install, load its classes or access network. Extract package, label (untrusted), min/target SDK, version code incl long, file size, supported ABI from native libs (no libs ≠ incompatible), SHA-256; v1/v2/v3 signature support must be tested on actual API levels. v4 detached signature cannot be inferred from APK alone. Signer fingerprints and actual verification are distinct; signing lineage may permit updates; multi-signer comparison exact set. Compare with visible installed package only when available; fallback two user-selected APKs. Downgrade/minSDK/ABI/split/signing are potential blockers, not install guarantee. Split bundles (.apks/.xapk) detection by type/structure, don't extract/install arbitrary archives; first release can label unsupported. Limits: configurable 512 MiB input cap, no arbitrary extraction, bounded entry count/size/time, stream hashing, safe cache cleanup. If verifier not viable, report verification unavailable and do not claim valid signature. Acceptance: signed/unsigned/tampered, rotated signer, mismatch, split, huge/truncated/malformed APK, permission loss, cancellation.</p>
+<h2>F09 — Offline fix center</h2>
+<p>Versioned curated BN+EN guides, rule engine matches observed facts and selected symptoms, deterministic prioritization, no generative AI. Initial goal 30 reviewed guides; coverage before count. Categories: notification (permission, channels, DND, battery restrictions), battery, storage, network, APK, display/touch, audio, sensors, performance and privacy. OEM-specific paths (Samsung, Xiaomi/Redmi, Vivo, Oppo/Realme, Pixel/AOSP) only when reviewed; show model/version applicability and generic settings fallback. Each guide: prerequisites, evidence, potential cause, safe steps, intent/fallback, warning, re-test, source, revision date. No factory reset as default; no disabled security protections, no bypasses. Acceptance: rule fixtures and manual guide review, settings missing handler fallback, user can stop, no unsupported cause asserted.</p>
+<h2>F10 — Used phone inspection</h2>
+<p>Create/resume inspection with optional local alias; 15+ relevant tests where supported, user-confirmed results with time/method, notes, skipped/unsupported visible. Screen lock/account lock/physical water damage/ownership/IMEI checks are manual reminders, not verified by app; don't collect IMEI. Compare actual feature tests only. Report coverage, findings and disclaimer; no purchase verdict, certification or guaranteed battery health. Acceptance: process death resume, no pass on skipped, report matches snapshot.</p>
+<h2>F11 — Device info</h2>
+<p>Read brand/model/manufacturer, OS/API/security patch, supported ABIs, RAM/storage, display, camera capabilities, available sensors, battery facts and uptime from public APIs. Use Build.SOC_MODEL/SOC_MANUFACTURER only on compatible APIs, unknown fallback. No persistent identifiers. Copy/export only selected details. Acceptance: null/vendor placeholder values and different display sizes, no sensitive data.</p>
+<h2>F12 — Reports/history/backup</h2>
+<p>Local Room snapshots, scan/inspection details, history filter, comparison of same metrics/units/source, timestamps and coverage. User deletes records; default retention proposed 90 days for optional monitoring samples, reports retained until deleted. PDF export via PdfDocument, paginate and test Bengali fonts/layout; JSON export/restore through SAF, schema-versioned, explicit scope and preview, atomic merge or replace after confirmation. Export is user-controlled and unencrypted unless user selects optional encrypted backup (P1); do not call plaintext encrypted. Share using FileProvider content URI, temp file TTL, chooser. Default reports redact local IP/SSID, sensitive notes optional. Acceptance: large reports, BN glyphs, invalid backup, older version migration, canceled restore, process kill, duplicate import, disk full.</p>
+<p class="back"><a href="#top">↑ সূচিতে ফিরে যান</a></p></section><section id="doc4"><h1>04 — Engineering architecture</h1>
+<h2>1. Platform and repository</h2>
+<p>Kotlin + Jetpack Compose Material 3, Navigation Compose, lifecycle ViewModel/StateFlow, Coroutines/Flow, Room (KSP), DataStore, WorkManager only for optional deferrable work, CameraX if needed, Android SDK public APIs, native PdfDocument. Proposed minSdk 26; compileSdk/targetSdk latest stable compatible and Play policy at build/release, verified from official docs (do not hard-code a guessed version). Gradle wrapper, Kotlin/AGP/JDK compatible version matrix, version catalog, dependency verification/locking where practical. No paid API/backend/root/Termux. Prefer small single app module with clear packages initially; split only for maintainability.</p>
+<p>Suggested applicationId <code>com.fixora.app</code> is a placeholder; confirm uniqueness/ownership before first release. Permanent signing identity and applicationId frozen at release. Use versionCode monotonic, versionName semantic. Keep a debug suffix and use debug signing only for debug builds.</p>
+<pre><code>Fixora/
+  app/src/main/java/.../fixora/
+    app/                 # startup, navigation, DI container
+    core/{model,ui,platform,security,io,locale}/
+    data/{local,repository,backup}/
+    domain/{scan,diagnostics,rules,inspection,reports}/
+    feature/{home,tests,battery,storage,device,hardware,network,apk,fix,inspection,reports,settings}/
+  app/src/main/res/values/ and values-bn/
+  app/src/main/assets/guides/  # reviewed versioned bilingual data
+  app/src/test/ and app/src/androidTest/
+  docs/  # blueprint + decisions, handoff, test evidence
+  .github/workflows/  # verification and signed release separated
+  gradle/libs.versions.toml
+</code></pre>
+<h2>2. Boundaries and control flow</h2>
+<p>Compose → ViewModel (immutable UiState + events) → use case → repository/provider → Android public APIs or Room. Platform providers injected via interfaces; test fakes never wired into release. Use lifecycle-aware StateFlow collection; isolate I/O and CPU-heavy hashing from main thread; bounded concurrency, structured cancellation, cleanup in finally. Centralized typed errors for unsupported, denied, unavailable, timeout, invalid input, disk full and system error. No <code>catch Throwable</code> swallowing cancellation. Build state per feature; process death reloads persisted scan or draft; not a global service singleton holding Activity.</p>
+<table>
+<thead>
+<tr>
+  <th>Provider</th>
+  <th>Responsibilities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>BatteryProvider</td>
+  <td>Raw values + support/source, sampling policy</td>
+</tr>
+<tr>
+  <td>DeviceProvider</td>
+  <td>Build, RAM, storage, display, uptime, thermal</td>
+</tr>
+<tr>
+  <td>HardwareSession</td>
+  <td>Start/stop resources per user action, manual result</td>
+</tr>
+<tr>
+  <td>NetworkProvider</td>
+  <td>Local connection facts + cancellable optional probes</td>
+</tr>
+<tr>
+  <td>ApkInspector</td>
+  <td>Scoped URI, bounded copy/hash/metadata/verification</td>
+</tr>
+<tr>
+  <td>RuleEngine</td>
+  <td>Pure matching of facts + symptoms, stable rule precedence</td>
+</tr>
+<tr>
+  <td>ReportRepository</td>
+  <td>Transactional snapshots, query, retention, export</td>
+</tr>
+<tr>
+  <td>BackupService</td>
+  <td>Validate, stage, preview, transaction import</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Data contract</h2>
+<p>Use UUID record keys, UTC epoch millis, displayed in locale/time zone, stable enum codes (not ordinal), integer raw units where meaningful. Unknown value null with reason, never fabricate. Each report uses immutable snapshot; later tests don't mutate old results.</p>
+<table>
+<thead>
+<tr>
+  <th>Entity</th>
+  <th>Fields / relationships</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Scan</td>
+  <td>id, kind, startedAt, endedAt?, state, appVersion, deviceSummary, coverage</td>
+</tr>
+<tr>
+  <td>DiagnosticResult</td>
+  <td>id, scanId FK, testId, status, method, observedAt, rawValue?, unit?, source, reasonCode?, guideIds, detailsVersion</td>
+</tr>
+<tr>
+  <td>BatterySample</td>
+  <td>id, observedAt, percent?, tempDeciC?, voltageMv?, currentUa?, chargingStatus, sourceFlags</td>
+</tr>
+<tr>
+  <td>Inspection</td>
+  <td>id, scanId?, alias?, createdAt, state, updatedAt</td>
+</tr>
+<tr>
+  <td>InspectionStep</td>
+  <td>inspectionId + stepId composite PK, status, method, timestamp, note?</td>
+</tr>
+<tr>
+  <td>FixAttempt</td>
+  <td>id, guideId, guideVersion, scanId?, stepProgress, outcome, retestScanId?, updatedAt</td>
+</tr>
+<tr>
+  <td>Guide</td>
+  <td>stable id, revision, locale, symptomIds, conditions, steps, source, applicability</td>
+</tr>
+<tr>
+  <td>UserPreferences</td>
+  <td>DataStore: locale, theme, monitoringOptIn, sampling interval, retention, privacy choices</td>
+</tr>
+</tbody>
+</table>
+<p>Indexes: scans startedAt; diagnostic result scanId/testId; samples observedAt; inspection status; fix updatedAt. Foreign keys cascade only on explicit deletion. Avoid large media BLOBs, store temporary private cache. Room schema export committed; migrations tested from every published schema; no destructive migration fallback in release. Transactional insert/finish/cancel and import. Backup manifest: format <code>fixora-backup</code>, schemaVersion, appVersion, exportedAt, records, checksum of canonical payload for corruption detection (not authenticity), explicit size/count limits. Reject unknown newer schema, invalid enum, duplicate conflicting IDs, malformed JSON, oversized input; preview then transaction. Replace only with explicit confirmation; merge by stable ID with conflict summary; no silent overwrites. Archive older schema fixtures.</p>
+<h2>4. Background and performance</h2>
+<p>Default no monitoring. Optional work uses unique named WorkManager request, min platform interval 15 min and inexact timing; disable cancels unique work, prune samples; no always-on service in P0. Avoid polling loops and wakelocks; while screen active, update dynamic facts at bounded cadence (e.g. 2–5s) only when useful. Release sensors on lifecycle stop. Measure cold start, memory and APK size on real low-end hardware; targets: startup &lt;2s p50 on chosen test phone, base APK &lt;25 MB if verifier permits, no obvious jank, no ANR. These are targets, not guaranteed metrics. Record actual build/device/method and explain misses.</p>
+<p class="back"><a href="#top">↑ সূচিতে ফিরে যান</a></p></section><section id="doc5"><h1>05 — Security, privacy and permissions</h1>
+<h2>1. Permission policy</h2>
+<p>No blanket first-launch request. A contextual explanation precedes a system permission, and decline returns to a usable app. Review merged manifest every batch. No <code>QUERY_ALL_PACKAGES</code>, <code>MANAGE_EXTERNAL_STORAGE</code>, AccessibilityService, Device Admin, overlay, SMS, contacts, call logs, exact alarms or package installer permissions in V1.</p>
+<table>
+<thead>
+<tr>
+  <th>Permission / access</th>
+  <th>Reason / guard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ACCESS_NETWORK_STATE</td>
+  <td>Connection facts; no location lookup</td>
+</tr>
+<tr>
+  <td>INTERNET</td>
+  <td>Optional network probe only; no automatic outbound requests</td>
+</tr>
+<tr>
+  <td>CAMERA</td>
+  <td>Only user-started camera test; torch via supported APIs as needed</td>
+</tr>
+<tr>
+  <td>RECORD_AUDIO</td>
+  <td>Only explicit mic test; short private temporary file</td>
+</tr>
+<tr>
+  <td>VIBRATE</td>
+  <td>User-triggered vibration test</td>
+</tr>
+<tr>
+  <td>ACCESS_COARSE/FINE_LOCATION</td>
+  <td>Optional GPS test; request appropriately by API; don't retain coordinates</td>
+</tr>
+<tr>
+  <td>POST_NOTIFICATIONS</td>
+  <td>Optional alerts on API 33+; app works if denied</td>
+</tr>
+<tr>
+  <td>Bluetooth runtime access</td>
+  <td>Avoid active scans in P0; if implemented later, scope API-specific permission to explicit test</td>
+</tr>
+<tr>
+  <td>SAF / Photo Picker</td>
+  <td>User-selected APK, files, backups; no broad storage permission</td>
+</tr>
+</tbody>
+</table>
+<p>No access to other apps' notification content; notification troubleshooting remains guided. No per-app battery usage/installed package inventory assumption. Network status does not require tracking. No permanent hardware identifiers, no background microphone/location. Restrict app backup via explicit backup/data extraction rules and make user-controlled local backup the recovery path; test OEM behavior.</p>
+<h2>2. Threat model and mitigations</h2>
+<ul>
+<li>Malicious APK/ZIP/JSON: input size, count, depth and time caps, bounded parsing; no untrusted execution, path traversal or arbitrary extraction, no WebView rendering untrusted HTML. Sanitize labels/filenames. Verify signature using tested library; hash is not signature.</li>
+<li>Data loss: atomic Room writes, migrations, backup preview, scoped deletion with confirmation, no destructive fallback.</li>
+<li>Unwanted disclosure: minimal local facts, redacted reports, explicit export, FileProvider read-only temporary URI, cleanup, no raw sensitive logs, no telemetry or ads in V1. Plain JSON/PDF export explicitly labeled not encrypted; optional encrypted backup only after audited design (AEAD AES-GCM + password KDF, salt/nonce and authenticated format, no hardcoded key; independent restore across devices).</li>
+<li>Dependency / build supply chain: minimal libraries, reputable sources, no dynamic versions, dependency and license checks, pinned actions to reviewed SHA, least-privilege <code>GITHUB_TOKEN</code>, no untrusted PR code with signing secrets, protect release branches.</li>
+<li>Release signing: permanent owner-controlled keystore, encrypted offline backup in two safe places; never commit or put credentials in ZIP/chat/log. CI secret protected by environment, release only via owner-approved tag/dispatch; verify signing fingerprint against owner record and prior APK. Do not generate new key for routine updates.</li>
+<li>Resource leaks: close streams, stop camera/mic, cancel workers, bounded retry; no foreground service unless future justified and policy checked.</li>
+</ul>
+<h2>3. Privacy copy (draft; validate before publication)</h2>
+<p>Fixora processes diagnostics locally. It does not require an account or upload your reports. Optional internet tests contact the displayed test destination and may expose the network's IP address to that destination. Camera/mic tests are only initiated by you; temporary recordings are cleaned up. Exporting and sharing sends selected data to the destination you choose. Local records can be deleted in Settings. No warranty, medical or certified repair claims. Publish actual privacy policy and Play Data safety answers based on audited final manifest and traffic behavior, not this draft.</p>
+<p class="back"><a href="#top">↑ সূচিতে ফিরে যান</a></p></section><section id="doc6"><h1>06 — Batch roadmap (large, safe updates)</h1>
+<p>Every batch is a self-contained source delivery with evidence, no placeholder production screens, no data loss, no unrelated changes. Commit UI/UX improvements in the same batch as feature code. Keep backlog for deferred issues; don't mark unsupported features complete unless graceful unsupported behavior is the agreed spec.</p>
+<table>
+<thead>
+<tr>
+  <th>Version / batch</th>
+  <th>Implementation</th>
+  <th>Exit gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>V0.1.0 · 01 Foundation</td>
+  <td>Verify toolchain/package/name; scaffold native app, theme, navigation, BN/EN, Room/DataStore, provider interfaces, CI, preview/test fixtures, first real Home/Settings states</td>
+  <td>Clean build, debug APK, smoke launch, locale/theme tests, initial UI screenshots; no fake metrics</td>
+</tr>
+<tr>
+  <td>V0.2.0 · 02 Core diagnostics</td>
+  <td>F01/F02/F03/F04/F11: real battery, memory/storage, thermal, device facts, scan snapshots, cancellation and history foundations</td>
+  <td>API guard tests, unsupported/denied/cancel tests, device/emulator evidence, Room migration</td>
+</tr>
+<tr>
+  <td>V0.3.0 · 03 Hardware + inspection</td>
+  <td>F05/F10: hardware tests, checklist, pause/resume, lifecycle cleanup, report draft</td>
+  <td>Camera/mic/sensor tests on actual device where possible; unavailable explicit; no retained media</td>
+</tr>
+<tr>
+  <td>V0.4.0 · 04 Network + APK</td>
+  <td>F06/F08: local facts, optional probes, APK metadata/hash/signature, compare, malformed input guards</td>
+  <td>Offline/timeout fixtures and signed/tampered APK corpus, package visibility fallback; no auto-install</td>
+</tr>
+<tr>
+  <td>V0.5.0 · 05 Smart Fix</td>
+  <td>F09: offline rule engine, curated 30 guides target, BN/EN, search, OEM notes, settings links, re-test</td>
+  <td>Guide source review, rule tests, no AI API, no risky one-click fixes</td>
+</tr>
+<tr>
+  <td>V0.6.0 · 06 Privacy + reports</td>
+  <td>F07/F12: privacy center, report export, history, backup/restore, optional P1 only if approved</td>
+  <td>PDF Bengali legibility, import/migration/rollback, redaction, security review</td>
+</tr>
+<tr>
+  <td>V0.9.0 · 07 Polish &amp; optimization</td>
+  <td>UI design consistency audit; dark/large text, accessibility, startup/RAM/size, device matrix, optional P1 review</td>
+  <td>No visual placeholders; all P0 traceability, benchmark records, physical phone tests; defer nonessential P1</td>
+</tr>
+<tr>
+  <td>V1.0.0-RC → V1.0.0 · 08 Release</td>
+  <td>Full regression, security/dependency/license audit, signed production build, update/restore verification, Android-only install guide</td>
+  <td>All release gates with actual evidence; no new feature; signed fingerprint, APK hash, owner acceptance and explicit untested areas</td>
+</tr>
+</tbody>
+</table>
+<h2>Batch delivery template</h2>
+<ul>
+<li>Version, base commit, source revision and changes; include updated README, changelog, test evidence, migration notes, actual APK if built, SHA-256 when available.</li>
+<li>Preserve previous working features, database schema compatibility, language resources, signing certificate, applicationId. Do not overwrite repository without inspecting current branch; use PR/review or owner-approved push.</li>
+<li>Build/lint/unit tests, targeted instrumented test, screenshots (light/dark and BN/EN representative), dependency/manifest diff; label each PASS/FAIL/NOT RUN with evidence. Failure blocks next batch until resolved or explicitly accepted as deferred non-P0.</li>
+<li>Record exact commands and CI run URL if available, artifacts and known issues. A GitHub Actions green build alone doesn't prove physical hardware tests.</li>
+<li>For each next chat attach latest complete source ZIP + this blueprint or accessible repository commit; include handoff. Do not rely on model memory alone.</li>
+</ul>
+<h2>Change control</h2>
+<p>Scope freeze P0 after Batch 01; feature suggestions go to backlog. Security/compatibility fixes allowed with tests. New permission, paid service, renamed package, signing change, data collection or new dependency with meaningful risk needs owner approval. If current tools cannot build/push/test, deliver source/patch and exact commands; no false claims. Release only after independent owner device check.</p>
+<p class="back"><a href="#top">↑ সূচিতে ফিরে যান</a></p></section><section id="doc7"><h1>07 — QA, CI and Android-only release</h1>
+<h2>Test layers</h2>
+<p>Unit: result statuses, unit conversion, API guards, rules, time/retention, parser limits, APK compatibility, migrations, backup validation. Instrumented: Room, DataStore, navigation, runtime denial, lifecycle recreation, process death, SAF, export, actual test controls. Device: physical sensors/camera/audio/touch, charging, GPS, OEM settings, low memory, offline, upgrade. Accessibility: TalkBack, font 200%, touch targets, contrast, keyboard/switch where relevant, color-independent status. Security: manifest, dependency advisories, secrets, malicious files, exported components, network traces, signing fingerprint.</p>
+<table>
+<thead>
+<tr>
+  <th>Matrix</th>
+  <th>Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>API 26 / 28 emulator</td>
+  <td>minSdk + legacy paths</td>
+</tr>
+<tr>
+  <td>API 29 / 30 emulator</td>
+  <td>scoped storage / thermal / package visibility</td>
+</tr>
+<tr>
+  <td>API 31 / 33 emulator</td>
+  <td>runtime changes and notification permission</td>
+</tr>
+<tr>
+  <td>API 34 / 35 / latest stable emulator</td>
+  <td>edge-to-edge and latest policy/permission behavior</td>
+</tr>
+<tr>
+  <td>Actual owner phone</td>
+  <td>Android model/OS recorded; full guided checks and update test</td>
+</tr>
+<tr>
+  <td>Additional OEM physical if available</td>
+  <td>Samsung, Vivo/Oppo, Xiaomi/Redmi; report NOT RUN if unavailable</td>
+</tr>
+<tr>
+  <td>Screen / locale</td>
+  <td>compact 320dp, typical 360–480dp, tablet/landscape, BN/EN, light/dark, large font</td>
+</tr>
+<tr>
+  <td>Fault scenarios</td>
+  <td>denial/revoke, unsupported sensor, process death, airplane mode, low disk, malformed APK/backup, canceled file picker</td>
+</tr>
+</tbody>
+</table>
+<p>Test evidence table in <code>acceptance_matrix.csv</code>; all entries are PLANNED_NOT_RUN. Update result, actual date, device/API, command/log link, issue and disposition after execution. A skipped critical P0 test prevents production-ready claim; if physical devices unavailable, release as beta/RC with explicit gaps.</p>
+<h2>CI workflow contract</h2>
+<p>PR verification: checkout pinned action, setup compatible JDK, Gradle wrapper validation, dependencies/cache with safe keys, <code>./gradlew --no-daemon :app:assembleDebug :app:lintDebug :app:testDebugUnitTest</code>; add release lint and instrumentation as project supports. Separate emulator job and upload test logs even on failure. No privileged secrets for fork PRs. Pin action versions/SHAs and keep dependency graph/licensing audit. Release owner-approved workflow: secure keystore material from secrets, <code>:app:assembleRelease</code> and optional <code>:app:bundleRelease</code>, run apksigner verify --verbose --print-certs, sha256sum, upload signed artifacts and evidence; cleanup keystore in runner. Names may change with module setup; test exact tasks in Batch 01. No automatic deployment from failing CI. Free hosted runner limits must be checked; do not start paid overages.</p>
+<h2>Owner release checklist (Android only)</h2>
+<ol>
+<li>In Chrome open GitHub repository and Actions (desktop site if needed), open the latest verified run, inspect lint/tests and download artifact/Release APK. Do not install debug APK over release.</li>
+<li>Save original version + local backup, check actual release filename, version and trusted certificate SHA-256 from prior build. Compare APK SHA-256 with trusted release manifest when possible. Download from official repo only.</li>
+<li>Install APK after enabling install permission for trusted browser/file manager temporarily if required. Don't disable Play Protect or bypass developer verification. If install fails, record OS/version/error; use safe diagnostics. Turn off installation permission after install if not needed.</li>
+<li>First install: test language, light/dark, scan, denied permissions, hardware, offline fix, APK compare, export/restore. Upgrade test: install earlier release with sample records, then new release using same key/package; verify records and settings intact. Test rollback via backup/recovery; Android generally blocks version downgrade, so plan forward fix rather than uninstalling with data loss.</li>
+<li>Keep release notes, APK, SHA-256, certificate fingerprint, CI URL and actual device test evidence. Never distribute signing key or passwords. Release only after owner sign-off.</li>
+</ol>
+<h2>Release gates</h2>
+<p>All P0 implemented with real data; no critical/high unresolved security findings (document audited exceptions); lint/errors, unit/build/instrumentation results documented; migration and restore pass; signed fingerprint matches; no accidental permissions/analytics; privacy notice matches final behavior; no unapproved external costs; visual review pass. Play submission separate and owner-funded only if chosen. Public sideload policy and regional developer verification checked at release.</p>
+<p class="back"><a href="#top">↑ সূচিতে ফিরে যান</a></p></section><section id="doc8"><h1>08 — Official references and cost assumptions</h1>
+<h2>Verified documentation pointers (reviewed 9 Dec 2026)</h2>
+<ul>
+<li>Android BatteryManager: <a href="https://developer.android.com/reference/android/os/BatteryManager">https://developer.android.com/reference/android/os/BatteryManager</a> — available properties and device/API limits.</li>
+<li>Shared documents / SAF: <a href="https://developer.android.com/training/data-storage/shared/documents-files">https://developer.android.com/training/data-storage/shared/documents-files</a> — user-selected files.</li>
+<li>Shared media: <a href="https://developer.android.com/training/data-storage/shared/media">https://developer.android.com/training/data-storage/shared/media</a> — scoped storage and deletion behavior.</li>
+<li>Permission minimization: <a href="https://developer.android.com/privacy-and-security/minimize-permission-requests">https://developer.android.com/privacy-and-security/minimize-permission-requests</a> — least privilege.</li>
+<li>WorkManager requests: <a href="https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work">https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work</a> — periodic min interval 15 min, inexact work.</li>
+<li>Background restrictions: <a href="https://developer.android.com/develop/background-work/background-tasks/bg-work-restrictions">https://developer.android.com/develop/background-work/background-tasks/bg-work-restrictions</a> — no guaranteed persistent monitoring.</li>
+<li>Compose accessibility: <a href="https://developer.android.com/codelabs/jetpack-compose-accessibility">https://developer.android.com/codelabs/jetpack-compose-accessibility</a> — 48dp target and accessible UI.</li>
+<li>Play target API policy: <a href="https://support.google.com/googleplay/android-developer/answer/11926878">https://support.google.com/googleplay/android-developer/answer/11926878</a> — recheck release target.</li>
+<li>Play account: <a href="https://support.google.com/googleplay/android-developer/answer/6112435/">https://support.google.com/googleplay/android-developer/answer/6112435/</a> — registration terms.</li>
+<li>Android developer verification: <a href="https://support.google.com/android-developer-console/answer/16561738">https://support.google.com/android-developer-console/answer/16561738</a> — distribution restrictions and limited-distribution option; regional rollout changes.</li>
+</ul>
+<h2>Additional implementation references to validate in respective batch</h2>
+<ul>
+<li><a href="https://developer.android.com/training/package-visibility">https://developer.android.com/training/package-visibility</a> — installed package access.</li>
+<li><a href="https://developer.android.com/reference/android/content/pm/PackageManager">https://developer.android.com/reference/android/content/pm/PackageManager</a> — package archive metadata.</li>
+<li><a href="https://developer.android.com/tools/apksigner">https://developer.android.com/tools/apksigner</a> — signature verification for release pipeline.</li>
+<li><a href="https://developer.android.com/training/data-storage/room/migrating-db-versions">https://developer.android.com/training/data-storage/room/migrating-db-versions</a> — database migrations.</li>
+<li><a href="https://developer.android.com/privacy-and-security/keystore">https://developer.android.com/privacy-and-security/keystore</a> — local cryptographic key handling.</li>
+<li><a href="https://developer.android.com/develop/connectivity/network-ops/reading-network-state">https://developer.android.com/develop/connectivity/network-ops/reading-network-state</a> — network capability facts.</li>
+<li><a href="https://developer.android.com/develop/ui/compose">https://developer.android.com/develop/ui/compose</a> — UI guidance.</li>
+<li><a href="https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions">https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions</a> — current Actions quotas and billing.</li>
+</ul>
+<h2>Cost boundary</h2>
+<p>Kotlin, Android SDK, Gradle, Room, Compose, local storage, GitHub repository and Actions within applicable free quota, direct APK development/testing on existing hardware: no mandatory paid software or backend. No domain, cloud database, AI API or paid hosting. Internet/device/electricity/labor/testing hardware not counted. Optional external network tests consume user data; no unlimited third-party bandwidth assumption. Free CI quota and artifact retention are finite; avoid paid runners. Google Play developer registration normally US$25 one time; not included in ৳0 development. Public distribution outside Play is subject to changing Android developer verification rules; free limited distribution may be constrained (official documentation currently describes up to 50 devices); confirm region, eligibility and terms at release. No promise of free unrestricted publication. Do not pay or create external services without owner approval.</p>
+<h2>Open decisions</h2>
+<p>Name/trademark/package availability, target SDK/toolchain compatibility, APK verifier Android runtime support, OEM-specific hardware data, PDF Bengali rendering, actual free CI quota and distribution route must be verified in their respective batch. No claim of completed runtime tests or legal clearance.</p>
+<p class="back"><a href="#top">↑ সূচিতে ফিরে যান</a></p></section><section id="doc9"><h1>09 — New chat handoff</h1>
+<h2>প্রথম নতুন চ্যাটে ZIP attach করে নিচের command দিন</h2>
+<blockquote>
+<p>Fixora V0.1.0 — Batch 01 Foundation &amp; Premium Brand UI Development শুরু করুন। সংযুক্ত Fixora Project Blueprint ZIP সম্পূর্ণ পড়ুন, বিশেষত 00_README, 02_BRAND_UI_UX, 03_FEATURE_SPEC, 04_ARCHITECTURE_DATA, 06_ROADMAP, 07_QA_RELEASE, design_tokens.json ও 10_UI_REFERENCE.html। Kotlin + Jetpack Compose native Android project তৈরি করুন। প্রস্তাবিত মিনিমাম Android 8 (API 26) ও বর্তমান compatible stable SDK/Gradle/JDK যাচাই করুন। Fixora-এর প্রিমিয়াম human-designed UI তৈরি করুন: no AI vibe, gradients, glassmorphism, fake health score, decorative cards or dummy production data; clean hierarchy, restrained teal brand, BN/EN, light/dark, accessible UI, five bottom tabs ও header-এ duplicate settings নয়। Offline-first, no account, no backend, no paid API, no root, least permissions। Room/DataStore, navigation, provider interfaces, real empty/unsupported states, secure CI scaffold ও initial tests তৈরি করুন। কেবল Batch 01 scope বাস্তবায়ন করুন; পরবর্তী মডিউল production-ready বলে দেখাবেন না। Build/lint/test সম্ভব হলে চালান, evidence দিন; না হলে NOT RUN ও reproducible commands দিন। Source ZIP, README, version/changelog, UI screenshots (সম্ভব হলে), test report, এবং পরবর্তী batch-এর জন্য HANDOFF.md দিন। বিদ্যমান Android ফোন থেকেই পরিচালনার নির্দেশনা বাংলায় দিন। কোনো paid service বা production signing secret তৈরি/প্রকাশ করবেন না। Package ID final করার আগে owner confirmation/availability note দিন।</p>
+</blockquote>
+<h2>পরবর্তী ব্যাচের সংক্ষিপ্ত command</h2>
+<blockquote>
+<p>Fixora-এর সংযুক্ত সর্বশেষ Source ZIP/commit ও HANDOFF.md এবং মূল Blueprint পড়ুন। পূর্ববর্তী ব্যাচের প্রমাণ যাচাই করে 06_ROADMAP-এর নির্ধারিত পরবর্তী বড় ব্যাচ শুরু করুন। বিদ্যমান ফিচার, data migrations, package ID, signing identity ও UI brand অক্ষত রাখুন। Acceptance matrix অনুযায়ী regression/security/UI audit চালান। FAIL/NOT RUN আলাদা করে দেখান। পরবর্তী Source ZIP ও handoff দিন। কোনো অসম্পূর্ণ কাজকে PASS বলবেন না।</p>
+</blockquote>
+<h2>প্রতিটি source ZIP-এ HANDOFF.md template</h2>
+<pre><code>Project: Fixora
+Version / Batch:
+Base version / commit:
+Current commit / source ZIP SHA-256:
+Toolchain versions / applicationId:
+Implemented feature IDs:
+Acceptance tests: PASS / FAIL / NOT RUN + evidence
+Actual hardware / emulator coverage:
+UI changes and screenshot paths:
+Schema version and migrations:
+Dependency / permission changes:
+APK build type / versionCode / cert SHA-256 (if applicable):
+Known issues / deferred scope:
+Owner decisions needed:
+Next batch and prerequisites:
+</code></pre>
+<h2>Non-negotiable coding instructions</h2>
+<p>Never rebuild from memory alone; inspect current files. No hidden limits, fabricated metrics or placeholder functionality. Keep batch size large but testable. No unnecessary new feature. If a tool cannot access repository or execute Android CI, explicitly disclose and provide reproducible source and commands. Permanent signing key stays with owner; never send key in chat. Final production only after actual release gates. New chat does not automatically begin coding; owner must upload and send command.</p>
+<p class="back"><a href="#top">↑ সূচিতে ফিরে যান</a></p></section></main></body></html>

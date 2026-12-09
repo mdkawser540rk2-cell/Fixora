@@ -1,0 +1,71 @@
+{
+  "brand": "Fixora",
+  "version": "1.0",
+  "status": "proposed",
+  "light": {
+    "background": "#F5F7F5",
+    "surface": "#FFFFFF",
+    "ink": "#172C27",
+    "muted": "#51645C",
+    "primary": "#17634F",
+    "onPrimary": "#FFFFFF",
+    "border": "#D9E2DC",
+    "warning": "#815500",
+    "error": "#A52B35",
+    "success": "#17634F"
+  },
+  "dark": {
+    "background": "#101715",
+    "surface": "#18221F",
+    "ink": "#EAF2EE",
+    "muted": "#A9BAB2",
+    "primary": "#8DD9B9",
+    "onPrimary": "#122B21",
+    "border": "#34433D",
+    "warning": "#F4CC80",
+    "error": "#FFB4AB",
+    "success": "#8DD9B9"
+  },
+  "spacingDp": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32
+  ],
+  "radiusDp": {
+    "control": 8,
+    "surface": 12,
+    "sheet": 16
+  },
+  "typeSp": {
+    "title": 28,
+    "metric": 22,
+    "section": 18,
+    "body": 16,
+    "support": 14,
+    "metadata": 12
+  },
+  "minTouchDp": 48,
+  "motionMs": [
+    120,
+    220
+  ],
+  "navigation": [
+    "home",
+    "tests",
+    "fix",
+    "reports",
+    "settings"
+  ],
+  "no": [
+    "gradients",
+    "glassmorphism",
+    "fake health scores",
+    "decorative repetitive cards",
+    "AI sparkle",
+    "duplicate settings"
+  ]
+}

@@ -1,0 +1,11 @@
+PASS default BN
+PASS invalid theme fallback
+PASS EN round trip
+PASS unknown excluded from normal
+PASS empty coverage
+PASS duplicate rejected
+PASS unavailable zero rejected
+PASS denied reason required
+PASS value requires unit
+PASS negative timestamp rejected
+10/10 checks passed (standalone JVM; not Android Gradle tests)

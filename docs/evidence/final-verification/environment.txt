@@ -1,0 +1,6 @@
+Gradle host DNS: unresolved
+Google Maven DNS: unresolved
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0curl: (6) Could not resolve host: services.gradle.org
+Gradle distribution HEAD exit=6

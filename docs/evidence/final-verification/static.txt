@@ -1,0 +1,22 @@
+PASS all resource XML well-formed
+PASS source manifest requests zero permissions
+PASS backup and cleartext disabled
+PASS one launcher component exported
+PASS no service or provider in source manifest
+PASS BN/EN key parity
+PASS translation format parity
+PASS all referenced string IDs exist
+PASS no direct network calls or dangerous APIs
+PASS no destructive migration fallback
+PASS core brand colors match blueprint
+PASS light ink/background contrast 13.68:1
+PASS light muted/background contrast 5.86:1
+PASS light muted/surface contrast 6.31:1
+PASS light onPrimary/primary contrast 7.16:1
+PASS dark ink/background contrast 15.95:1
+PASS dark muted/background contrast 8.96:1
+PASS dark muted/surface contrast 8.04:1
+PASS dark onPrimary/primary contrast 9.16:1
+PASS dependency versions exact
+PASS no keys or APK bundled
+Static source checks passed; merged manifest, dependencies and Android runtime NOT verified.
