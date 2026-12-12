@@ -67,7 +67,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
   emulator:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/batch01-security-hardening'))
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 35
