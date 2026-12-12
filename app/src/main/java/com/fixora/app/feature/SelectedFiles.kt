@@ -23,11 +23,13 @@ import android.os.CancellationSignal
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-private data class Picked(val uri: Uri, val name: String?, val size: Long?, val mime: String?, val deletable: Boolean, val failed: Boolean = false)
+internal data class Picked(val uri: Uri, val name: String?, val size: Long?, val mime: String?, val deletable: Boolean, val failed: Boolean = false)
 
-private suspend fun readPicked(context: Context, uri: Uri): Picked {
-    if (uri.scheme != "content" || !DocumentsContract.isDocumentUri(context, uri)) return Picked(uri,null,null,null,false,true)
+internal suspend fun readPicked(context: Context, uri: Uri): Picked {
     return try {
+        if (uri.scheme != "content" || !DocumentsContract.isDocumentUri(context, uri) ||
+            context.checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION) != PackageManager.PERMISSION_GRANTED
+        ) return Picked(uri,null,null,null,false,true)
         withTimeoutOrNull(5000) {
             suspendCancellableCoroutine<Picked> { continuation ->
                 val signal = CancellationSignal()
@@ -40,9 +42,13 @@ private suspend fun readPicked(context: Context, uri: Uri): Picked {
                             if (!cursor.moveToFirst()) return@use null
                             fun str(key: String): String? = cursor.getColumnIndex(key).takeIf { it >= 0 && !cursor.isNull(it) }?.let { cursor.getString(it) }
                             fun long(key: String): Long? = cursor.getColumnIndex(key).takeIf { it >= 0 && !cursor.isNull(it) }?.let { cursor.getLong(it) }
-                            val canDelete = ((long(Document.COLUMN_FLAGS) ?: 0L) and Document.FLAG_SUPPORTS_DELETE.toLong()) != 0L &&
+                            val name = str(Document.COLUMN_DISPLAY_NAME)?.take(256)
+                            val mime = str(Document.COLUMN_MIME_TYPE)?.take(128)
+                            // A selected file is not a directory tree. Never offer recursive deletion.
+                            val canDelete = !name.isNullOrBlank() && !mime.isNullOrBlank() && mime != Document.MIME_TYPE_DIR &&
+                                ((long(Document.COLUMN_FLAGS) ?: 0L) and Document.FLAG_SUPPORTS_DELETE.toLong()) != 0L &&
                                 context.checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_WRITE_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED
-                            Picked(uri,str(Document.COLUMN_DISPLAY_NAME)?.take(256),long(Document.COLUMN_SIZE)?.takeIf{it>=0},str(Document.COLUMN_MIME_TYPE)?.take(128),canDelete)
+                            Picked(uri,name,long(Document.COLUMN_SIZE)?.takeIf{it>=0},mime,canDelete)
                         } ?: Picked(uri,null,null,null,false,true)
                         if (continuation.isActive) continuation.resume(value)
                     } catch (e: Exception) { if (continuation.isActive) continuation.resumeWithException(e) }
@@ -50,6 +56,21 @@ private suspend fun readPicked(context: Context, uri: Uri): Picked {
             }
         } ?: Picked(uri,null,null,null,false,true)
     } catch (e: CancellationException) { throw e } catch (_: Exception) { Picked(uri,null,null,null,false,true) }
+}
+
+/** Re-read exact selected document after explicit confirmation; no write on stale/revoked metadata. */
+internal suspend fun deletePicked(context: Context, selected: Picked, confirmed: Boolean): Boolean {
+    if (!confirmed || selected.failed || !selected.deletable) return false
+    return try {
+        withContext(Dispatchers.IO) {
+            val current = readPicked(context, selected.uri)
+            if (current.failed || !current.deletable || current.name != selected.name ||
+                current.size != selected.size || current.mime != selected.mime) return@withContext false
+            ensureActive()
+            DocumentsContract.deleteDocument(context.contentResolver, selected.uri)
+        }
+    } catch (e: CancellationException) { throw e }
+      catch (_: Exception) { false }
 }
 
 @Composable fun SelectedFilesPanel() {
@@ -109,12 +130,7 @@ private suspend fun readPicked(context: Context, uri: Uri): Picked {
             confirmButton={TextButton(onClick={
                 confirmation=null; loading=true; deleting=true
                 job=scope.launch {
-                    val success=try {
-                        withContext(Dispatchers.IO) {
-                            val current=readPicked(context,file.uri)
-                            current.deletable && DocumentsContract.deleteDocument(context.contentResolver,file.uri)
-                        }
-                    } catch(e: CancellationException) { throw e } catch(_: Exception){false}
+                    val success=deletePicked(context,file,confirmed=true)
                     deleting=false
                     message=if(success) R.string.file_deleted else R.string.file_delete_failed
                     refresh(if(success) selected.filterNot{it==file.uri} else selected)

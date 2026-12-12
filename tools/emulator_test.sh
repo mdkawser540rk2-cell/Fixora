@@ -68,17 +68,22 @@ timeout -k 5s 90s adb install -r -t "$test_apk" | tee emulator-evidence/install-
 grep -Fxq Success emulator-evidence/install-test.txt
 timeout -k 3s 15s adb shell pm path com.fixora.app.debug | tee emulator-evidence/package-path.txt
 grep -q '^package:' emulator-evidence/package-path.txt
+# Actual offline runtime: turn on airplane mode only after dependency resolution.
+timeout -k 3s 15s adb shell cmd connectivity airplane-mode enable
+test "$(timeout -k 3s 10s adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
 timeout -k 5s 5m adb shell am instrument -w -r com.fixora.app.debug.test/androidx.test.runner.AndroidJUnitRunner | tee emulator-evidence/instrumentation.txt
 python3 - <<'PY'
 from pathlib import Path
 import re
 s = Path("emulator-evidence/instrumentation.txt").read_text()
 count = re.search(r'(?m)^OK \((\d+) tests?\)\s*$', s)
-assert count and int(count.group(1)) >= 6, "Required tests missing or failed"
+assert count and int(count.group(1)) >= 8, "Required tests missing or failed"
 assert re.search(r'(?m)^INSTRUMENTATION_CODE: -1\s*$', s), "Instrumentation did not complete"
 assert not re.search(r'(?m)^INSTRUMENTATION_STATUS_CODE: -(?:1|2|3|4)\s*$|FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED', s), "Failed or skipped instrumentation test"
+assert "test=actualUriMetadataAndExplicitConfirmation" in s and "test=revokedReadOnlyDirectoryAndChangedDocumentAreBlocked" in s, "Required selected file tests absent"
 print("Instrumentation passed:", count.group(1), "tests")
 PY
+timeout -k 3s 15s adb shell cmd connectivity airplane-mode disable
 for language in bn en; do
   for theme in light dark; do
     file="home-$language-$theme.png"

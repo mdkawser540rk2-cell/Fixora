@@ -18,6 +18,7 @@ import org.junit.runner.RunWith
 class CoreDiagnosticsTest {
     @Test fun realPublicApiSnapshot() = runBlocking {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
+        assertEquals(1, android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0))
         val engine=androidCoreScan(context)
         val scan=engine.run()
         assertFalse(scan.partial)
@@ -27,6 +28,9 @@ class CoreDiagnosticsTest {
         assertEquals(android.os.Build.VERSION.SDK_INT.toLong(),byId.getValue("api_level").rawValue)
         assertEquals(android.os.Build.MODEL,byId.getValue("model").textValue)
         assertTrue((byId.getValue("ram_total").rawValue ?: 0)>0)
+        assertTrue((byId.getValue("uptime").rawValue ?: -1)>=0)
+        assertEquals(ResultStatus.UNAVAILABLE,byId.getValue("gpu").status)
+        assertTrue(byId.getValue("connection").rawValue==null)
         assertTrue((byId.getValue("storage_total").rawValue ?: 0)>0)
         assertTrue((byId.getValue("battery_percent").rawValue ?: -1) in 0..100)
         assertTrue(scan.facts.filter{it.status in setOf(ResultStatus.UNAVAILABLE,ResultStatus.DENIED,ResultStatus.SKIPPED,ResultStatus.ERROR)}.all{it.rawValue==null && it.textValue==null && !it.reasonCode.isNullOrBlank()})

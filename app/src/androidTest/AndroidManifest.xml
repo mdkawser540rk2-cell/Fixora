@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Test APK only. Fixture has no access to production or user documents. -->
+        <provider android:name="com.fixora.app.SelectedFileFixtureProvider"
+            android:authorities="com.fixora.app.debug.test.fixture.documents"
+            android:exported="true" android:grantUriPermissions="true">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+    </application>
+</manifest>

@@ -87,7 +87,7 @@ private enum class Tab(val route: String, val label: Int, val icon: Int) {
     Panel { Supporting(copy(R.string.last_check)); when(reports) {
         Load.Loading -> Supporting(copy(R.string.loading))
         Load.Failed -> Notice(copy(R.string.load_error),copy(R.string.retry),retry)
-        is Load.Ready -> if(reports.value.isEmpty()) EmptyState(copy(R.string.no_check),copy(R.string.no_check_body)) else { Text(copy(R.string.saved_count,reports.value.size),style=MaterialTheme.typography.headlineSmall); Supporting(copy(R.string.scan_notice)) }
+        is Load.Ready -> if(reports.value.isEmpty()) EmptyState(copy(R.string.no_check),copy(R.string.no_check_body)) else { Text(if(reports.value.size==1) copy(R.string.saved_count_one) else copy(R.string.saved_count,reports.value.size),style=MaterialTheme.typography.headlineSmall); Supporting(copy(R.string.scan_notice)) }
     }; ScanControls(scan,startScan,cancelScan,openReports); TextButton(onClick=openTests,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(copy(R.string.browse_tests)) } }
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) { SectionHeader(copy(R.string.local_title)); Supporting(copy(R.string.local_body)) }
     Rule(); SectionHeader(copy(R.string.recent)); when(reports) { is Load.Ready -> if(reports.value.isEmpty()) Supporting(copy(R.string.empty_reports)) else TextButton(onClick=openReports) { Text(copy(R.string.more_reports)) }; Load.Loading -> Supporting(copy(R.string.loading)); Load.Failed -> Supporting(copy(R.string.load_error)) }

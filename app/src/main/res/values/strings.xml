@@ -177,4 +177,5 @@
     <string name="file_delete_failed">Deletion was not confirmed. The file may still exist.</string>
     <string name="file_refresh">Refresh selected files</string>
     <string name="file_clear">Clear selection</string>
+    <string name="saved_count_one">1 saved report</string>
 </resources>
