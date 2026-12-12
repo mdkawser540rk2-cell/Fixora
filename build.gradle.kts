@@ -19,7 +19,7 @@ buildscript {
         }
     }
     // Also include the D8/R8 override in the audited root buildscript graph.
-    dependencies { classpath("com.android.tools:r8:9.1.29") }
+    dependencies { classpath("com.android.tools:r8:9.1.31") }
 }
 plugins {
     alias(libs.plugins.android.application) apply false
