@@ -50,6 +50,18 @@ dependencies {
     // FoundationTest launches MainActivity directly; no test-only activity in the APK.
 }
 
+// Limit the Guava override to the Room/KSP host processor classpaths.
+configurations.configureEach {
+    if (name.startsWith("ksp", ignoreCase = true) && name.endsWith("ProcessorClasspath", ignoreCase = true)) {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "com.google.guava" && requested.name == "guava") {
+                useVersion("33.7.2-jre")
+                because("GHSA-xxph-c9ww-hj94")
+            }
+        }
+    }
+}
+
 // CI only: export the actual selected versions, not the version catalog's requests.
 // Resolve explicitly named classpaths; never report success on a missing/unresolved one.
 tasks.register("exportDependencyInventory") {
