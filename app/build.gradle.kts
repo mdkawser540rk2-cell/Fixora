@@ -87,3 +87,9 @@ tasks.register("exportDependencyInventory") {
         report.writeText(rows.joinToString("\n", postfix = "\n"))
     }
 }
+
+// Both variants export to the same Room schema directory. Never let release KSP
+// read a JSON file while debug KSP is writing it (Run #22).
+tasks.matching { it.name == "kspReleaseKotlin" }.configureEach {
+    mustRunAfter("kspDebugKotlin")
+}
