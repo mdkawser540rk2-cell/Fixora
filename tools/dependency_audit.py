@@ -53,6 +53,10 @@ def main():
         report['error'] = str(exc)
     output.write_text(json.dumps(report, indent=2) + '\n')
     print(report['status'], 'package count:', report.get('package_count', 'unknown'))
+    for finding in report.get('findings', []):
+        print(f"{finding['coordinate']} {finding['id']}")
+    if report.get('error'):
+        print("Audit error:", report['error'])
     return 0 if report['status'] == 'NO_KNOWN_OSV_FINDINGS' else 1
 
 if __name__ == '__main__':
