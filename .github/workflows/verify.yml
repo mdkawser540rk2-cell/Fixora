@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    # Recovery is only for the already-green Run #18 production tree; emulator verifies the exact diff.
+    if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/batch01-security-hardening' && contains(github.event.head_commit.message, '[emulator-only-run18]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -67,7 +69,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
   emulator:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/batch01-security-hardening'))
+    if: ${{ always() && !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && (github.event_name == 'push' && github.ref == 'refs/heads/batch01-security-hardening' && contains(github.event.head_commit.message, '[emulator-only-run18]')))) && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/batch01-security-hardening'))) }}
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -75,6 +77,13 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Verify unchanged Run 18 production inputs for emulator-only recovery
+        if: needs.build.result == 'skipped'
+        run: |
+          git merge-base --is-ancestor a1352adb7e64ca33fd7a43158c83aa1023894019 HEAD
+          git diff --exit-code a1352adb7e64ca33fd7a43158c83aa1023894019 HEAD -- . ':(exclude)tools/emulator_test.sh' ':(exclude).github/workflows/verify.yml'
+          echo "Run 18 build and security evidence applies to unchanged production inputs."
       - name: Configure SDK and JDK
         run: |
           bash tools/setup_ci_android.sh 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
