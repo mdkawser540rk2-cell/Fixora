@@ -7,3 +7,5 @@ Selected documents: explicit SAF, metadata only, maximum 100, 100 MiB filter, co
 Tests added: unit battery sentinel/sign, duplicate gate, timeout/denied/cancel, text contract; real provider/in-memory snapshot test, legacy on-device SQLite to Room migration, app UI scan/history and screenshots. Test fixtures only in test sources. Runtime screenshots require valid PNG CRC and dimensions. 
 Verification: candidate source only until actual CI. No V0.2.0 APK, migration PASS or production-ready claim before run completion. Keep main at accepted V0.1.0 until Batch 02 gate passes. Debug CI signing is not permanent; do not uninstall an old app just to work around signature mismatch without safeguarding its data.
 Batch 03 starts only after verified Batch 02; then hardware and used-phone inspection, user-initiated sessions, permission/lifecycle cleanup, manual results, no media retention by default.
+
+Run #22 main replay failed in kspDebugKotlin on a truncated shared schema JSON. Serialize release KSP after debug KSP; apply the same build-only ordering to main and this candidate. Run #21 remains the passed V0.1.0 app evidence; ordering itself requires CI verification.
