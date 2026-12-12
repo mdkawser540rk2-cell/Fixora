@@ -12,8 +12,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    # Recovery is only for the already-green Run #18 production tree; emulator verifies the exact diff.
-    if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/batch01-security-hardening' && contains(github.event.head_commit.message, '[emulator-only-run18]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -39,7 +37,11 @@ jobs:
       - name: Verify generated Room schema
         run: |
           test -s app/schemas/com.fixora.app.data.FixoraDb/1.json
+          test -s app/schemas/com.fixora.app.data.FixoraDb/2.json
           python3 -m json.tool app/schemas/com.fixora.app.data.FixoraDb/1.json > /dev/null
+          python3 -m json.tool app/schemas/com.fixora.app.data.FixoraDb/2.json > /dev/null
+          git diff --exit-code -- app/schemas/com.fixora.app.data.FixoraDb/1.json
+          echo '02fc3df4c1d5ad8b75406c0c327d690881a60fbe4358ab06ae56d1bec3494e84  app/schemas/com.fixora.app.data.FixoraDb/1.json' | sha256sum -c -
       - name: Dependency advisory audit (resolved Maven versions)
         run: |
           python3 -m unittest discover -s tools -p 'test_dependency_audit.py'
@@ -49,7 +51,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: Fixora-V0.1.0-debug-evidence
+          name: Fixora-V0.2.0-debug-evidence
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/logs/
@@ -69,7 +71,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
   emulator:
-    if: ${{ always() && !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && (github.event_name == 'push' && github.ref == 'refs/heads/batch01-security-hardening' && contains(github.event.head_commit.message, '[emulator-only-run18]')))) && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/batch01-security-hardening'))) }}
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/batch02-core-diagnostics'))
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -78,12 +80,6 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Verify unchanged Run 18 production inputs for emulator-only recovery
-        if: needs.build.result == 'skipped'
-        run: |
-          git merge-base --is-ancestor a1352adb7e64ca33fd7a43158c83aa1023894019 HEAD
-          git diff --exit-code a1352adb7e64ca33fd7a43158c83aa1023894019 HEAD -- . ':(exclude)tools/emulator_test.sh' ':(exclude).github/workflows/verify.yml'
-          echo "Run 18 build and security evidence applies to unchanged production inputs."
       - name: Configure SDK and JDK
         run: |
           bash tools/setup_ci_android.sh 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'

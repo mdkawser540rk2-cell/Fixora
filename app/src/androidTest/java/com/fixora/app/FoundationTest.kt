@@ -18,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
+@org.junit.FixMethodOrder(org.junit.runners.MethodSorters.NAME_ASCENDING)
 class FoundationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     @Test fun settingsAndNavigationPersist() {
@@ -71,6 +72,37 @@ class FoundationTest {
                 File(directory, "home-${language.tag}-${theme.name.lowercase()}.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
                 bitmap.recycle()
             }
+        }
+    }
+    @Test fun zzCoreScanHistory() {
+        val app=compose.activity.application as FixoraApplication
+        runBlocking { app.preferences.setLanguage(Language.EN); app.preferences.setTheme(ThemeMode.LIGHT); app.preferences.finishOnboarding() }
+        compose.activityRule.scenario.recreate()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("tab_home").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("tab_home").performClick()
+        val before=runBlocking { app.reports.observeReports().first().size }
+        compose.onNodeWithTag("scan_start").performScrollTo().performClick()
+        compose.waitUntil(30000) { runBlocking { app.reports.observeReports().first().size == before+1 } }
+        val latest=runBlocking { app.reports.observeReports().first().first() }
+        assertEquals("COMPLETE",latest.state)
+        val facts=runBlocking{app.reports.results(latest.id)}
+        assertTrue(facts.size>=30)
+        assertEquals(facts.size,latest.coverage)
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val directory=File(app.filesDir,"ui-evidence").apply{mkdirs()}
+        compose.waitForIdle()
+        checkNotNull(instrumentation.uiAutomation.takeScreenshot()).let { bitmap ->
+            File(directory,"core-home.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) }
+            bitmap.recycle()
+        }
+        compose.onNodeWithTag("tab_reports").performClick()
+        compose.onAllNodesWithTag("report_details").onFirst().performScrollTo().performClick()
+        compose.waitUntil(15000){compose.onAllNodesWithText("Charge level").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Charge level").performScrollTo().assertIsDisplayed()
+        compose.waitForIdle()
+        checkNotNull(instrumentation.uiAutomation.takeScreenshot()).let { bitmap ->
+            File(directory,"core-results.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) }
+            bitmap.recycle()
         }
     }
     @Test fun roomSnapshotIsAtomic() = runBlocking {

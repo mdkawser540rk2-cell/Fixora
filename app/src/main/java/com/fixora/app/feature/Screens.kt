@@ -10,6 +10,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.fixora.app.ScanUi
+import com.fixora.app.data.DiagnosticEntity
+import kotlinx.coroutines.CancellationException
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -55,7 +59,7 @@ private enum class Tab(val route: String, val label: Int, val icon: Int) {
         PrimaryAction(copy(R.string.start),!saving,finish); TextButton(onClick=finish,enabled=!saving,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(copy(R.string.skip)) }
     } }
 }
-@Composable fun FixoraShell(prefs: Preferences, reports: Load<List<ScanEntity>>, saving: Boolean, error: Boolean, onLanguage: (Language)->Unit, onTheme: (ThemeMode)->Unit, dismiss: ()->Unit, retryReports: ()->Unit) {
+@Composable fun FixoraShell(prefs: Preferences, reports: Load<List<ScanEntity>>, saving: Boolean, error: Boolean, onLanguage: (Language)->Unit, onTheme: (ThemeMode)->Unit, dismiss: ()->Unit, retryReports: ()->Unit, scan: ScanUi = ScanUi.Idle, startScan: ()->Unit = {}, cancelScan: ()->Unit = {}, loadDetails: suspend (String)->List<DiagnosticEntity> = { emptyList() }) {
     val nav=rememberNavController(); val entry by nav.currentBackStackEntryAsState(); val route=entry?.destination?.route ?: Tab.HOME.route
     fun go(tab: Tab) { if(route != tab.route) nav.navigate(tab.route) { popUpTo(nav.graph.findStartDestination().id) { saveState=true }; launchSingleTop=true; restoreState=true } }
     BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()) {
@@ -66,10 +70,10 @@ private enum class Tab(val route: String, val label: Int, val icon: Int) {
                 Surface(color=MaterialTheme.colorScheme.background) { Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) { Wordmark() } }
                 Rule()
                 NavHost(navController=nav,startDestination=Tab.HOME.route,modifier=Modifier.weight(1f)) {
-                    composable(Tab.HOME.route) { Home(reports,{go(Tab.TESTS)},{go(Tab.REPORTS)},retryReports) }
-                    composable(Tab.TESTS.route) { Tests() }
+                    composable(Tab.HOME.route) { Home(reports,{go(Tab.TESTS)},{go(Tab.REPORTS)},retryReports,scan,startScan,cancelScan) }
+                    composable(Tab.TESTS.route) { Tests(scan,startScan,cancelScan){go(Tab.REPORTS)} }
                     composable(Tab.FIX.route) { FixCenter() }
-                    composable(Tab.REPORTS.route) { Reports(reports,retryReports,prefs.language) }
+                    composable(Tab.REPORTS.route) { Reports(reports,retryReports,prefs.language,loadDetails) }
                     composable(Tab.SETTINGS.route) { Settings(prefs,saving,error,onLanguage,onTheme,dismiss) }
                 }
                 if(!wide && LocalDensity.current.fontScale >= 1.5f) { Rule(); Surface(color=MaterialTheme.colorScheme.surface) { Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup()) { Tab.entries.forEach { tab -> Column(Modifier.widthIn(min=100.dp).heightIn(min=64.dp).testTag("tab_${tab.route}").selectable(route==tab.route, role=Role.Tab, onClick={go(tab)}).padding(8.dp), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(4.dp)) { val color=if(route==tab.route) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant; Icon(painterResource(tab.icon),null,tint=color,modifier=Modifier.size(24.dp)); Text(copy(tab.label),color=color,style=MaterialTheme.typography.labelMedium) } } } } }
@@ -78,23 +82,56 @@ private enum class Tab(val route: String, val label: Int, val icon: Int) {
         }
     }
 }
-@Composable private fun Home(reports: Load<List<ScanEntity>>, openTests: ()->Unit, openReports: ()->Unit, retry: ()->Unit) { Page {
+@Composable private fun Home(reports: Load<List<ScanEntity>>, openTests: ()->Unit, openReports: ()->Unit, retry: ()->Unit, scan: ScanUi, startScan: ()->Unit, cancelScan: ()->Unit) { Page {
     Heading(copy(R.string.home_title),copy(R.string.home_intro))
     Panel { Supporting(copy(R.string.last_check)); when(reports) {
         Load.Loading -> Supporting(copy(R.string.loading))
         Load.Failed -> Notice(copy(R.string.load_error),copy(R.string.retry),retry)
-        is Load.Ready -> if(reports.value.isEmpty()) EmptyState(copy(R.string.no_check),copy(R.string.no_check_body)) else { Text(copy(R.string.saved_count,reports.value.size),style=MaterialTheme.typography.headlineSmall); Supporting(copy(R.string.no_check_body)) }
-    }; PrimaryAction(copy(R.string.browse_tests),onClick=openTests) }
+        is Load.Ready -> if(reports.value.isEmpty()) EmptyState(copy(R.string.no_check),copy(R.string.no_check_body)) else { Text(copy(R.string.saved_count,reports.value.size),style=MaterialTheme.typography.headlineSmall); Supporting(copy(R.string.scan_notice)) }
+    }; ScanControls(scan,startScan,cancelScan,openReports); TextButton(onClick=openTests,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(copy(R.string.browse_tests)) } }
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) { SectionHeader(copy(R.string.local_title)); Supporting(copy(R.string.local_body)) }
     Rule(); SectionHeader(copy(R.string.recent)); when(reports) { is Load.Ready -> if(reports.value.isEmpty()) Supporting(copy(R.string.empty_reports)) else TextButton(onClick=openReports) { Text(copy(R.string.more_reports)) }; Load.Loading -> Supporting(copy(R.string.loading)); Load.Failed -> Supporting(copy(R.string.load_error)) }
 } }
-@Composable private fun DiagnosticRow(title: Int, body: Int) { Column(Modifier.fillMaxWidth().padding(vertical=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(copy(title),style=MaterialTheme.typography.bodyLarge,fontWeight=FontWeight.Medium); Supporting(copy(body)); Text(copy(R.string.not_available),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) } }
-@Composable private fun Tests() { Page { Heading(copy(R.string.tests),copy(R.string.tests_intro)); SectionHeader(copy(R.string.core_checks)); Column { DiagnosticRow(R.string.battery,R.string.battery_sub); Rule(); DiagnosticRow(R.string.storage,R.string.storage_sub); Rule(); DiagnosticRow(R.string.device,R.string.device_sub) }; SectionHeader(copy(R.string.guided)); Column { DiagnosticRow(R.string.hardware,R.string.hardware_sub); Rule(); DiagnosticRow(R.string.network_apk,R.string.network_sub) } } }
+@Composable private fun DiagnosticRow(title: Int, body: Int, available: Boolean = false) { Column(Modifier.fillMaxWidth().padding(vertical=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(copy(title),style=MaterialTheme.typography.bodyLarge,fontWeight=FontWeight.Medium); Supporting(copy(body)); Text(copy(if(available) R.string.scan_group_ready else R.string.not_available),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) } }
+@Composable private fun Tests(scan: ScanUi, start: ()->Unit, cancel: ()->Unit, openReports: ()->Unit) { Page {
+    Heading(copy(R.string.tests),copy(R.string.tests_intro))
+    Panel { ScanControls(scan,start,cancel,openReports); Supporting(copy(R.string.scan_notice)) }
+    SectionHeader(copy(R.string.core_checks))
+    Column { DiagnosticRow(R.string.battery,R.string.battery_sub,true); Supporting(copy(R.string.scan_power_note)); Rule()
+        DiagnosticRow(R.string.storage,R.string.storage_sub,true); Supporting(copy(R.string.scan_storage_note)); Rule()
+        DiagnosticRow(R.string.device,R.string.device_sub,true); Supporting(copy(R.string.scan_display_note)) }
+    Panel { SelectedFilesPanel() }
+    SectionHeader(copy(R.string.guided)); Column { DiagnosticRow(R.string.hardware,R.string.hardware_sub); Rule(); DiagnosticRow(R.string.network_apk,R.string.network_sub) }
+} }
 @Composable private fun FixCenter() { Page { Heading(copy(R.string.fix),copy(R.string.fix_intro)); Panel { EmptyState(copy(R.string.fix_empty),copy(R.string.fix_body)) } } }
-@Composable private fun Reports(reports: Load<List<ScanEntity>>, retry: ()->Unit, language: Language) { Page { Heading(copy(R.string.reports),copy(R.string.reports_intro)); when(reports) {
-    Load.Loading -> Supporting(copy(R.string.loading)); Load.Failed -> Notice(copy(R.string.load_error),copy(R.string.retry),retry)
-    is Load.Ready -> if(reports.value.isEmpty()) Panel { EmptyState(copy(R.string.empty_reports),copy(R.string.empty_reports_body)) } else Column { reports.value.forEach { report -> Column(Modifier.padding(vertical=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(copy(if(report.state==ScanState.COMPLETE.name) R.string.complete else R.string.partial),style=MaterialTheme.typography.titleMedium); Supporting(copy(R.string.report_date, DateFormat.getDateTimeInstance(DateFormat.MEDIUM,DateFormat.SHORT,Locale.forLanguageTag(language.tag)).format(Date(report.endedAt ?: report.startedAt)))); Supporting(copy(R.string.report_coverage,report.coverage)) }; Rule() } }
-} } }
+@Composable private fun Reports(reports: Load<List<ScanEntity>>, retry: ()->Unit, language: Language, loadDetails: suspend (String)->List<DiagnosticEntity>) {
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailRetry by remember { mutableIntStateOf(0) }
+    val id = selected
+    if(id != null) {
+        val result by produceState<Load<List<DiagnosticEntity>>>(Load.Loading,id,detailRetry) {
+            value = Load.Loading
+            try { value = Load.Ready(loadDetails(id)) }
+            catch(e: CancellationException) { throw e }
+            catch(_: Exception) { value = Load.Failed }
+        }
+        Page {
+            TextButton(onClick={selected=null},modifier=Modifier.heightIn(min=48.dp)) { Text(copy(R.string.report_back)) }
+            Heading(copy(R.string.report_details),copy(R.string.scan_notice))
+            when(val data=result) {
+                Load.Loading -> Supporting(copy(R.string.loading))
+                Load.Failed -> Notice(copy(R.string.load_error),copy(R.string.retry)){detailRetry++}
+                is Load.Ready -> {
+                    Supporting(copy(R.string.report_summary,data.value.count{it.status in setOf("NORMAL","REVIEW","ISSUE")},data.value.size))
+                    Panel { data.value.forEach { FactRow(it,Locale.forLanguageTag(language.tag)) } }
+                }
+            }
+        }
+    } else Page { Heading(copy(R.string.reports),copy(R.string.reports_intro)); when(reports) {
+        Load.Loading -> Supporting(copy(R.string.loading)); Load.Failed -> Notice(copy(R.string.load_error),copy(R.string.retry),retry)
+        is Load.Ready -> if(reports.value.isEmpty()) Panel { EmptyState(copy(R.string.empty_reports),copy(R.string.empty_reports_body)) } else Column { reports.value.forEach { report -> Column(Modifier.padding(vertical=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(copy(if(report.state==ScanState.COMPLETE.name) R.string.complete else R.string.partial),style=MaterialTheme.typography.titleMedium); Supporting(copy(R.string.report_date, DateFormat.getDateTimeInstance(DateFormat.MEDIUM,DateFormat.SHORT,Locale.forLanguageTag(language.tag)).format(Date(report.endedAt ?: report.startedAt)))); Supporting(copy(R.string.report_coverage,report.coverage)); TextButton(onClick={selected=report.id},modifier=Modifier.heightIn(min=48.dp).testTag("report_details")) { Text(copy(R.string.report_details)) } }; Rule() } }
+    } }
+}
 @Composable private fun Choice(text: String, selected: Boolean, enabled: Boolean, tag: String, click: ()->Unit) { Row(Modifier.fillMaxWidth().heightIn(min=48.dp).testTag(tag).selectable(selected=selected,enabled=enabled,role=Role.RadioButton,onClick=click).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) { RadioButton(selected=selected,onClick=null,enabled=enabled); Text(text,style=MaterialTheme.typography.bodyLarge) } }
 @Composable private fun LanguageChoices(value: Language, saving: Boolean, onLanguage: (Language)->Unit) { Column(Modifier.selectableGroup()) { Choice(copy(R.string.bangla),value==Language.BN,!saving,"lang_bn"){onLanguage(Language.BN)}; Choice(copy(R.string.english),value==Language.EN,!saving,"lang_en"){onLanguage(Language.EN)} } }
 @Composable private fun Settings(prefs: Preferences, saving: Boolean, error: Boolean, onLanguage: (Language)->Unit,onTheme: (ThemeMode)->Unit,dismiss: ()->Unit) { Page {

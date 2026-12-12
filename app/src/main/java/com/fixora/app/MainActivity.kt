@@ -49,7 +49,8 @@ class MainActivity : ComponentActivity() {
                     is Load.Ready -> if (!current.onboarded) Onboarding(current, saving, error, vm::language, vm::finishOnboarding, vm::dismissError)
                     else {
                         val reports by vm.reports.collectAsStateWithLifecycle()
-                        FixoraShell(current, reports, saving, error, vm::language, vm::theme, vm::dismissError, vm::retryHistory)
+                        val scan by vm.scan.collectAsStateWithLifecycle()
+                        FixoraShell(current, reports, saving, error, vm::language, vm::theme, vm::dismissError, vm::retryHistory, scan, vm::startScan, vm::cancelScan, vm::details)
                     }
                 }
                 } }

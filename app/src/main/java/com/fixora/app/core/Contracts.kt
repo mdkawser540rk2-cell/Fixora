@@ -9,12 +9,13 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK; companion object { fun from(raw: Str
 data class Preferences(val language: Language = Language.BN, val theme: ThemeMode = ThemeMode.SYSTEM, val onboarded: Boolean = false)
 data class Fact(val testId: String, val status: ResultStatus, val method: Method, val observedAt: Long,
     val source: String, val rawValue: Long? = null, val unit: String? = null, val reasonCode: String? = null,
-    val guideIds: List<String> = emptyList(), val detailsVersion: Int = 1) {
+    val guideIds: List<String> = emptyList(), val detailsVersion: Int = 1, val textValue: String? = null) {
     init {
         require(testId.isNotBlank() && source.isNotBlank() && observedAt >= 0 && detailsVersion > 0)
         require((rawValue == null) == (unit == null))
+        require(textValue == null || (rawValue == null && textValue.isNotBlank() && textValue.length <= 512))
         if (status in setOf(ResultStatus.UNAVAILABLE, ResultStatus.DENIED, ResultStatus.SKIPPED, ResultStatus.ERROR)) {
-            require(rawValue == null && !reasonCode.isNullOrBlank())
+            require(rawValue == null && textValue == null && !reasonCode.isNullOrBlank())
         }
     }
 }

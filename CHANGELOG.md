@@ -1,3 +1,7 @@
+# V0.2.0 — candidate, verification pending
+- Core diagnostics, cancellable scan, selected file metadata/confirmed deletion, immutable reports and additive Room migration.
+- Batch 01 accepted at 3fc67c9 (Run #21); production signing unchanged.
+
 # Changelog
 ## 0.1.0 — Batch 01 foundation candidate (2026-12-09)
 - New native Android project with Kotlin/Compose M3, local-only DataStore and Room, typed contracts, bilingual onboarding/settings, 5-tab adaptive shell, real report empty/loading/error states, restrained brand theme and vector icons.

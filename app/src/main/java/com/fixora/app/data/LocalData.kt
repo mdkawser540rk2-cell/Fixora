@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.fixora.app.core.*
 import com.fixora.app.core.Preferences
 import kotlinx.coroutines.flow.Flow
@@ -12,7 +14,7 @@ import kotlinx.coroutines.flow.map
 @Entity(tableName = "scans", indices = [Index(value = ["startedAt"])])
 data class ScanEntity(@PrimaryKey val id: String, val kind: String, val startedAt: Long, val endedAt: Long?, val state: String, val appVersion: String, val deviceSummary: String?, val coverage: Int)
 @Entity(tableName = "diagnostic_results", foreignKeys = [ForeignKey(entity = ScanEntity::class, parentColumns = ["id"], childColumns = ["scanId"], onDelete = ForeignKey.CASCADE)], indices = [Index(value = ["scanId", "testId"], unique = true)])
-data class DiagnosticEntity(@PrimaryKey val id: String, val scanId: String, val testId: String, val status: String, val method: String, val observedAt: Long, val rawValue: Long?, val unit: String?, val source: String, val reasonCode: String?, val guideIds: String, val detailsVersion: Int)
+data class DiagnosticEntity(@PrimaryKey val id: String, val scanId: String, val testId: String, val status: String, val method: String, val observedAt: Long, val rawValue: Long?, val unit: String?, val source: String, val reasonCode: String?, val guideIds: String, val detailsVersion: Int, val textValue: String? = null)
 @Dao
 interface ScanDao {
     @Query("SELECT * FROM scans WHERE state != 'RUNNING' ORDER BY startedAt DESC, id DESC") fun observeReports(): Flow<List<ScanEntity>>
@@ -26,10 +28,23 @@ interface ScanDao {
         insertScan(scan); insertResults(results)
     }
 }
-@Database(entities = [ScanEntity::class, DiagnosticEntity::class], version = 1, exportSchema = true)
+@Database(entities = [ScanEntity::class, DiagnosticEntity::class], version = 2, exportSchema = true)
 abstract class FixoraDb : RoomDatabase() { abstract fun scanDao(): ScanDao }
-interface ReportRepository { fun observeReports(): Flow<List<ScanEntity>> }
-class RoomReportRepository(private val dao: ScanDao) : ReportRepository { override fun observeReports() = dao.observeReports() }
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE diagnostic_results ADD COLUMN textValue TEXT")
+    }
+}
+interface ReportRepository {
+    fun observeReports(): Flow<List<ScanEntity>>
+    suspend fun results(scanId: String): List<DiagnosticEntity>
+    suspend fun saveSnapshot(scan: ScanEntity, results: List<DiagnosticEntity>)
+}
+class RoomReportRepository(private val dao: ScanDao) : ReportRepository {
+    override fun observeReports() = dao.observeReports()
+    override suspend fun results(scanId: String) = dao.results(scanId)
+    override suspend fun saveSnapshot(scan: ScanEntity, results: List<DiagnosticEntity>) = dao.insertSnapshot(scan, results)
+}
 private val Context.preferencesStore by preferencesDataStore(name = "fixora_preferences")
 class PreferencesRepository(context: Context) {
     private val store = context.applicationContext.preferencesStore
