@@ -1,5 +1,6 @@
 package com.fixora.app
 import androidx.compose.ui.test.*
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -39,6 +40,7 @@ class FoundationTest {
         compose.waitUntil(15000) { compose.onAllNodes(hasTestTag("theme_system") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
         listOf("home","tests","fix","reports").forEach { compose.onNodeWithTag("tab_$it").performClick(); compose.onNodeWithTag("tab_$it").assertIsSelected() }
     }
+    @OptIn(ExperimentalTestApi::class)
     @Test fun localizedHomeScreenshots() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val app = compose.activity.application as FixoraApplication
@@ -54,8 +56,17 @@ class FoundationTest {
                 val title = localized.getString(R.string.home_title)
                 val empty = localized.getString(R.string.no_check)
                 compose.waitUntil(15000) { compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithText(empty).fetchSemanticsNodes().isNotEmpty() }
-                compose.onNodeWithText(title).assertIsDisplayed()
+                val heading = compose.onNodeWithText(title).assertIsDisplayed()
                 compose.waitForIdle()
+                val titleBitmap = heading.captureToImage().asAndroidBitmap()
+                val pixels = IntArray(titleBitmap.width * titleBitmap.height)
+                titleBitmap.getPixels(pixels, 0, titleBitmap.width, 0, 0, titleBitmap.width, titleBitmap.height)
+                val ink = if (theme == ThemeMode.DARK) 0xFFEAF2EE.toInt() else 0xFF172C27.toInt()
+                fun closeToInk(pixel: Int): Boolean =
+                    (pixel ushr 24) >= 250 && listOf(0, 8, 16).all { shift ->
+                        kotlin.math.abs(((pixel ushr shift) and 255) - ((ink ushr shift) and 255)) <= 16
+                    }
+                assertTrue("Heading must use readable brand ink in ${language.tag}/${theme.name}", pixels.count(::closeToInk) >= 5)
                 val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
                 File(directory, "home-${language.tag}-${theme.name.lowercase()}.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
                 bitmap.recycle()
