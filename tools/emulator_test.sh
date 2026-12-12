@@ -75,7 +75,8 @@ test "$(timeout -k 3s 10s adb shell settings get global airplane_mode_on | tr -d
 timeout -k 3s 30s adb shell content call --uri content://com.fixora.app.debug.test.fixture.documents --method reset 2>&1 | tee emulator-evidence/fixture-preflight.txt
 grep -q 'fixture_ok=true' emulator-evidence/fixture-preflight.txt
 timeout -k 3s 30s adb shell content call --uri content://com.fixora.app.debug.test.fixture.documents --method cleanup | tee -a emulator-evidence/fixture-preflight.txt
-# Reset/cleanup is on the test fixture only, never app/user data.
+# Cleanup removes test document grants, not the separate read-only control grant.
+# Instrumentation calls the test provider via typed ContentResolver IPC.
 timeout -k 5s 8m adb shell am instrument -w -r com.fixora.app.debug.test/androidx.test.runner.AndroidJUnitRunner | tee emulator-evidence/instrumentation.txt
 python3 - <<'PY'
 from pathlib import Path

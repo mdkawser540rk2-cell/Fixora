@@ -1,7 +1,10 @@
 package com.fixora.app
 
 import android.net.Uri
-import android.os.ParcelFileDescriptor
+import android.os.Bundle
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Process
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.fixora.app.feature.readPicked
@@ -17,15 +20,20 @@ class SelectedFileAcceptanceTest {
     private val context get() = instrumentation.targetContext
     private val uri get() = SelectedFileFixtureProvider.URI
 
-    private fun fixture(method: String): String {
-        val fd=instrumentation.uiAutomation.executeShellCommand("sh -c 'content call --uri content://com.fixora.app.debug.test.fixture.documents --method $method 2>&1'")
-        val output=ParcelFileDescriptor.AutoCloseInputStream(fd).bufferedReader().use{it.readText()}
-        assertTrue("Fixture control failed: $method $output",output.contains("fixture_ok=true") && !output.contains("Exception"))
-        return output
+    private fun fixture(method: String): Bundle {
+        val control = SelectedFileFixtureProvider.CONTROL
+        assertEquals("Shell bootstrap must grant only the separate fixture control URI",
+            PackageManager.PERMISSION_GRANTED,
+            context.checkUriPermission(control, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        val result = checkNotNull(context.contentResolver.call(control, method, null, null)) {
+            "Missing fixture response: $method"
+        }
+        assertTrue("Fixture control failed: $method $result", result.getBoolean("fixture_ok"))
+        return result
     }
 
     @Test fun actualUriMetadataAndExplicitConfirmation() = runBlocking {
-        fixture("reset")
+        assertTrue(fixture("reset").getBoolean("exists"))
         try {
             val selected=readPicked(context,uri)
             assertFalse(selected.failed)

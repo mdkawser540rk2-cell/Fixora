@@ -23,6 +23,8 @@ public final class SelectedFileFixtureProvider extends ContentProvider {
     public static final String TARGET = "com.fixora.app.debug";
     public static final Uri URI = DocumentsContract.buildDocumentUri(AUTHORITY, "fixture");
     public static final Uri DIRECTORY = DocumentsContract.buildDocumentUri(AUTHORITY, "directory");
+    // This URI is separate from the documents whose grants are revoked in tests.
+    public static final Uri CONTROL = Uri.parse("content://" + AUTHORITY + "/control");
     private static final int READ = Intent.FLAG_GRANT_READ_URI_PERMISSION;
     private static final int WRITE = Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
     private File file() { return new File(getContext().getCacheDir(), "selected-file-fixture.txt"); }
@@ -72,8 +74,25 @@ public final class SelectedFileFixtureProvider extends ContentProvider {
             if (!URI.equals(uri) || !file().delete()) throw new IllegalStateException("Fixture not deleted");
             return new Bundle();
         }
-        // Only shell can administer test fixtures. Grants and writes run as provider owner.
-        if (Binder.getCallingUid() != 2000) throw new SecurityException("Shell-only fixture control");
+        // Test-only administration: shell bootstraps the control grant; the instrumented
+        // target may subsequently use typed Binder IPC with its own UID and matching signer.
+        int caller = Binder.getCallingUid();
+        boolean shell = caller == 2000;
+        if (!shell) {
+            boolean authorized = false;
+            String[] packages = ctx.getPackageManager().getPackagesForUid(caller);
+            if (packages != null) {
+                for (String pkg : packages) {
+                    if (TARGET.equals(pkg) && ctx.getPackageManager().checkSignatures(
+                            caller, android.os.Process.myUid()) == PackageManager.SIGNATURE_MATCH) {
+                        authorized = ctx.checkUriPermission(CONTROL, Binder.getCallingPid(), caller, READ)
+                                == PackageManager.PERMISSION_GRANTED;
+                    }
+                }
+            }
+            if (!authorized) throw new SecurityException("Fixture control grant required");
+        }
+        // Execute grants as the provider owner, not the incoming Binder caller.
         long token = Binder.clearCallingIdentity();
         try {
             switch (method) {
@@ -81,6 +100,7 @@ public final class SelectedFileFixtureProvider extends ContentProvider {
                     ctx.revokeUriPermission(URI, READ | WRITE);
                     ctx.revokeUriPermission(DIRECTORY, READ | WRITE);
                     write("hello fixture", false);
+                    if (shell) ctx.grantUriPermission(TARGET, CONTROL, READ);
                     ctx.grantUriPermission(TARGET, URI, READ | WRITE);
                     ctx.grantUriPermission(TARGET, DIRECTORY, READ | WRITE);
                     break;
