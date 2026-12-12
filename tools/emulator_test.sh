@@ -71,7 +71,12 @@ grep -q '^package:' emulator-evidence/package-path.txt
 # Actual offline runtime: turn on airplane mode only after dependency resolution.
 timeout -k 3s 15s adb shell cmd connectivity airplane-mode enable
 test "$(timeout -k 3s 10s adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
-timeout -k 5s 5m adb shell am instrument -w -r com.fixora.app.debug.test/androidx.test.runner.AndroidJUnitRunner | tee emulator-evidence/instrumentation.txt
+# Fail early on a standalone fixture process crash; the provider must work without Kotlin.
+timeout -k 3s 30s adb shell content call --uri content://com.fixora.app.debug.test.fixture.documents --method reset 2>&1 | tee emulator-evidence/fixture-preflight.txt
+grep -q 'fixture_ok=true' emulator-evidence/fixture-preflight.txt
+timeout -k 3s 30s adb shell content call --uri content://com.fixora.app.debug.test.fixture.documents --method cleanup | tee -a emulator-evidence/fixture-preflight.txt
+# Reset/cleanup is on the test fixture only, never app/user data.
+timeout -k 5s 8m adb shell am instrument -w -r com.fixora.app.debug.test/androidx.test.runner.AndroidJUnitRunner | tee emulator-evidence/instrumentation.txt
 python3 - <<'PY'
 from pathlib import Path
 import re

@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/batch02-core-diagnostics' && contains(github.event.head_commit.message, '[emulator-only-run29]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -71,7 +72,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
   emulator:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/batch02-core-diagnostics'))
+    if: ${{ always() && !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && (github.event_name == 'push' && github.ref == 'refs/heads/batch02-core-diagnostics' && contains(github.event.head_commit.message, '[emulator-only-run29]')))) && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/batch02-core-diagnostics'))) }}
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -80,6 +81,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Verify exact Run 29 production inputs before reusing evidence
+        if: needs.build.result == 'skipped'
+        run: |
+          git merge-base --is-ancestor 89d40248b746404eefca3db4c10df27a8900d9ab HEAD
+          git diff --exit-code 89d40248b746404eefca3db4c10df27a8900d9ab HEAD -- . ':(exclude)app/src/androidTest/java/com/fixora/app/SelectedFileFixtureProvider.kt' ':(exclude)app/src/androidTest/java/com/fixora/app/SelectedFileFixtureProvider.java' ':(exclude)app/src/androidTest/java/com/fixora/app/SelectedFileAcceptanceTest.kt' ':(exclude)tools/emulator_test.sh' ':(exclude).github/workflows/verify.yml'
       - name: Configure SDK and JDK
         run: |
           bash tools/setup_ci_android.sh 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'

@@ -18,9 +18,9 @@ class SelectedFileAcceptanceTest {
     private val uri get() = SelectedFileFixtureProvider.URI
 
     private fun fixture(method: String): String {
-        val fd=instrumentation.uiAutomation.executeShellCommand("content call --uri content://com.fixora.app.debug.test.fixture.documents --method $method")
+        val fd=instrumentation.uiAutomation.executeShellCommand("sh -c 'content call --uri content://com.fixora.app.debug.test.fixture.documents --method $method 2>&1'")
         val output=ParcelFileDescriptor.AutoCloseInputStream(fd).bufferedReader().use{it.readText()}
-        assertTrue("Fixture control failed: $method $output",output.contains("Result: Bundle") && !output.contains("Exception"))
+        assertTrue("Fixture control failed: $method $output",output.contains("fixture_ok=true") && !output.contains("Exception"))
         return output
     }
 
