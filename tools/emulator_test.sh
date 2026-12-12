@@ -53,7 +53,32 @@ timeout -k 3s 20s adb shell input keyevent 82
 timeout -k 3s 20s adb shell settings put global window_animation_scale 0
 timeout -k 3s 20s adb shell settings put global transition_animation_scale 0
 timeout -k 3s 20s adb shell settings put global animator_duration_scale 0
-timeout -k 10s 18m bash gradlew --no-daemon :app:connectedDebugAndroidTest
+# Run the same instrumentation suite without Gradle's post-test app uninstall.
+# Both APKs are built in this runner so their debug certificates match.
+timeout -k 10s 18m bash gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+app_apk=app/build/outputs/apk/debug/app-debug.apk
+test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+test -s "$app_apk"
+test -s "$test_apk"
+test "$(apkanalyzer manifest application-id "$app_apk")" = com.fixora.app.debug
+test "$(apkanalyzer manifest application-id "$test_apk")" = com.fixora.app.debug.test
+timeout -k 5s 90s adb install -r -t "$app_apk" | tee emulator-evidence/install-app.txt
+grep -Fxq Success emulator-evidence/install-app.txt
+timeout -k 5s 90s adb install -r -t "$test_apk" | tee emulator-evidence/install-test.txt
+grep -Fxq Success emulator-evidence/install-test.txt
+timeout -k 3s 15s adb shell pm path com.fixora.app.debug | tee emulator-evidence/package-path.txt
+grep -q '^package:' emulator-evidence/package-path.txt
+timeout -k 5s 5m adb shell am instrument -w -r com.fixora.app.debug.test/androidx.test.runner.AndroidJUnitRunner | tee emulator-evidence/instrumentation.txt
+python3 - <<'PY'
+from pathlib import Path
+import re
+s = Path("emulator-evidence/instrumentation.txt").read_text()
+count = re.search(r'(?m)^OK \((\d+) tests?\)\s*$', s)
+assert count and int(count.group(1)) >= 3, "Required tests missing or failed"
+assert re.search(r'(?m)^INSTRUMENTATION_CODE: -1\s*$', s), "Instrumentation did not complete"
+assert not re.search(r'(?m)^INSTRUMENTATION_STATUS_CODE: -(?:1|2|3|4)\s*$|FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED', s), "Failed or skipped instrumentation test"
+print("Instrumentation passed:", count.group(1), "tests")
+PY
 for language in bn en; do
   for theme in light dark; do
     file="home-$language-$theme.png"
@@ -61,9 +86,43 @@ for language in bn en; do
     test -s "emulator-evidence/$file"
   done
 done
-timeout -k 3s 20s adb shell am start -W -n com.fixora.app.debug/com.fixora.app.MainActivity
+timeout -k 3s 30s adb shell am start -S -W -n com.fixora.app.debug/com.fixora.app.MainActivity | tee emulator-evidence/smoke-launch.txt
+grep -q '^Status: ok' emulator-evidence/smoke-launch.txt
 sleep 3
 timeout -k 3s 20s adb exec-out screencap -p >emulator-evidence/smoke.png
-test -s emulator-evidence/smoke.png
 timeout -k 3s 20s adb shell getprop ro.build.version.sdk >emulator-evidence/api.txt
-echo "Emulator tests and screenshot collection complete."
+# Nonempty files are insufficient: adb may emit a text error as stdout.
+python3 - <<'PY'
+from pathlib import Path
+import struct, zlib
+root = Path("emulator-evidence")
+names = ["home-bn-dark.png", "home-bn-light.png", "home-en-dark.png", "home-en-light.png", "smoke.png"]
+for name in names:
+    data = (root / name).read_bytes()
+    assert data[:8] == b'\x89PNG\r\n\x1a\n', f"{name}: not PNG"
+    pos = 8
+    seen_header = seen_data = seen_end = False
+    while pos < len(data):
+        assert pos + 12 <= len(data), f"{name}: truncated chunk"
+        length = struct.unpack_from(">I", data, pos)[0]
+        end = pos + 12 + length
+        assert end <= len(data), f"{name}: truncated data"
+        kind = data[pos+4:pos+8]
+        chunk = data[pos+8:end-4]
+        crc = struct.unpack_from(">I", data, end-4)[0]
+        assert zlib.crc32(kind + chunk) & 0xffffffff == crc, f"{name}: CRC mismatch"
+        if pos == 8:
+            assert kind == b'IHDR' and length == 13
+            width, height = struct.unpack_from(">II", chunk)
+            assert width >= 240 and height >= 320, f"{name}: invalid dimensions"
+            seen_header = True
+        if kind == b'IDAT':
+            seen_data = True
+        if kind == b'IEND':
+            assert length == 0 and end == len(data)
+            seen_end = True
+        pos = end
+    assert seen_header and seen_data and seen_end, f"{name}: incomplete PNG"
+    print(f"PASS {name} {width}x{height} ({len(data)} bytes)")
+PY
+echo "Emulator instrumentation, smoke launch and valid PNG collection complete."
