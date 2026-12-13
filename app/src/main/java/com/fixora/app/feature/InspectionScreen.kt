@@ -12,14 +12,15 @@ import androidx.compose.ui.platform.LocalContext
 import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorManager
-import androidx.core.content.ContextCompat
 import android.Manifest
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.fixora.app.*
+import com.fixora.app.FixoraApplication
+import com.fixora.app.Load
+import com.fixora.app.R
 import com.fixora.app.core.ui.*
 import com.fixora.app.data.*
 import kotlinx.coroutines.CancellationException
@@ -50,11 +51,11 @@ class InspectionViewModel(application: android.app.Application):AndroidViewModel
         }
     }
     fun start(alias:String)=write{completed=false;dao.start(alias)}
-    fun record(id:String,step:String,status:String,note:String)=write{dao.record(id,step,status,note)}
+    fun record(id:String,step:String,status:String,note:String,onSaved:()->Unit)=write{dao.record(id,step,status,note);onSaved()}
     fun finish(id:String)=write{dao.finish(id);completed=true}
 }
 
-val inspectionLabels=mapOf(
+val inspectionLabels=mapOf<String,Int>(
     "display" to R.string.hw_display,"touch" to R.string.hw_touch,"front_camera" to R.string.hw_front_camera,
     "back_camera" to R.string.hw_back_camera,"flashlight" to R.string.hw_flashlight,"microphone" to R.string.hw_microphone,
     "speaker" to R.string.hw_speaker,"vibration" to R.string.hw_vibration,"accelerometer" to R.string.hw_accelerometer,
@@ -82,9 +83,11 @@ val inspectionLabels=mapOf(
     var selected by remember { mutableStateOf<String?>(null) }
     var finish by remember { mutableStateOf(false) }
     val row=(draft as? Load.Ready)?.value
-    BackHandler(selected!=null){selected=null}
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-        TextButton(onClick={if(selected!=null)selected=null else onBack()},modifier=Modifier.heightIn(min=48.dp)){Text(copy(R.string.inspection_back))}
+    val scroll=rememberScrollState()
+    LaunchedEffect(selected){scroll.scrollTo(0)}
+    BackHandler(selected!=null){if(!vm.busy)selected=null}
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        TextButton(onClick={if(selected!=null)selected=null else onBack()},enabled=!vm.busy,modifier=Modifier.heightIn(min=48.dp)){Text(copy(R.string.inspection_back))}
         Text(copy(R.string.inspection_title),style=MaterialTheme.typography.headlineMedium,color=MaterialTheme.colorScheme.onBackground)
         Supporting(copy(R.string.inspection_intro))
         if(vm.error)Text(copy(R.string.save_error),color=MaterialTheme.colorScheme.error)
@@ -105,7 +108,8 @@ val inspectionLabels=mapOf(
                 key(id) {
                     var note by remember { mutableStateOf(existing?.note.orEmpty()) }
                     Text(copy(inspectionLabels.getValue(id)),style=MaterialTheme.typography.headlineSmall)
-                    HardwareStep(id)
+                    var testPermissionGranted by remember(id){mutableStateOf(false)}
+                    HardwareStep(id,onPermissionChanged={testPermissionGranted=it})
                     Supporting(copy(R.string.inspection_manual))
                     OutlinedTextField(note,{note=it.take(300)},label={Text(copy(R.string.inspection_note))},modifier=Modifier.fillMaxWidth())
                     val context=LocalContext.current
@@ -124,10 +128,10 @@ val inspectionLabels=mapOf(
                     }
                     val required=when(id){"front_camera","back_camera","flashlight"->Manifest.permission.CAMERA;"microphone"->Manifest.permission.RECORD_AUDIO;else->null}
                     // Never infer pass from mere feature presence. Manual confirmation only.
-                    val canConfirm=!absent && (required==null || ContextCompat.checkSelfPermission(context,required)==PackageManager.PERMISSION_GRANTED) &&
+                    val canConfirm=!absent && (required==null || testPermissionGranted) &&
                         id !in setOf("wifi_presence","bluetooth_presence","nfc_presence","gps_presence","biometric")
                     for(status in listOf("NORMAL","ISSUE","REVIEW","UNAVAILABLE","DENIED","SKIPPED","ERROR")){
-                        OutlinedButton(onClick={vm.record(row.id,id,status,note);selected=null},enabled=!vm.busy && (status!="NORMAL" || canConfirm),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("inspection_result_"+status)){Text(inspectionStatus(status))}
+                        OutlinedButton(onClick={vm.record(row.id,id,status,note){selected=null}},enabled=!vm.busy && (status!="NORMAL" || canConfirm),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("inspection_result_"+status)){Text(inspectionStatus(status))}
                     }
                 }
             }

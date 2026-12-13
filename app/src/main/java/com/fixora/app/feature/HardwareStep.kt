@@ -50,19 +50,20 @@ import kotlin.math.*
     }
     return active
 }
-@Composable private fun PermissionGate(permission:String, content:@Composable ()->Unit){
+@Composable private fun PermissionGate(permission:String, onPermissionChanged:(Boolean)->Unit, content:@Composable ()->Unit){
     val context=LocalContext.current
     val active=foreground()
     var granted by remember {mutableStateOf(ContextCompat.checkSelfPermission(context,permission)==PackageManager.PERMISSION_GRANTED)}
     var denied by remember {mutableStateOf(false)}
     LaunchedEffect(active){if(active)granted=ContextCompat.checkSelfPermission(context,permission)==PackageManager.PERMISSION_GRANTED}
     val launcher=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted=it;denied=!it}
+    SideEffect { onPermissionChanged(granted && active) }
     if(!granted){
         Supporting(copy(if(denied)R.string.status_denied else R.string.hw_permission))
         PrimaryAction(copy(R.string.hw_allow),active){launcher.launch(permission)}
     }else if(active)content()
 }
-@Composable fun HardwareStep(id:String){
+@Composable fun HardwareStep(id:String,onPermissionChanged:(Boolean)->Unit={}){
     val context=LocalContext.current
     val active=foreground()
     when(id){
@@ -71,15 +72,17 @@ import kotlin.math.*
         "front_camera","back_camera","flashlight"->{
             val feature=if(id=="front_camera")PackageManager.FEATURE_CAMERA_FRONT else if(id=="flashlight")PackageManager.FEATURE_CAMERA_FLASH else PackageManager.FEATURE_CAMERA
             if(!context.packageManager.hasSystemFeature(feature))Supporting(copy(R.string.status_unavailable))
-            else PermissionGate(Manifest.permission.CAMERA){CameraCheck(id)}
+            else PermissionGate(Manifest.permission.CAMERA,onPermissionChanged){CameraCheck(id)}
         }
-        "microphone"->if(!context.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE))Supporting(copy(R.string.status_unavailable))else PermissionGate(Manifest.permission.RECORD_AUDIO){AudioCheck(true)}
+        "microphone"->if(!context.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE))Supporting(copy(R.string.status_unavailable))else PermissionGate(Manifest.permission.RECORD_AUDIO,onPermissionChanged){AudioCheck(true)}
         "speaker"->AudioCheck(false)
         "vibration"->{
             val vibrator=remember{if(Build.VERSION.SDK_INT>=31)context.getSystemService(VibratorManager::class.java)?.defaultVibrator else context.getSystemService(Vibrator::class.java)}
             DisposableEffect(active,vibrator){onDispose{vibrator?.cancel()}}
+            var error by remember {mutableStateOf(false)}
             if(vibrator?.hasVibrator()!=true)Supporting(copy(R.string.status_unavailable))
-            else PrimaryAction(copy(R.string.hw_try),active){try{vibrator.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE))}catch(_:Exception){}}
+            else PrimaryAction(copy(R.string.hw_try),active){try{vibrator.vibrate(VibrationEffect.createOneShot(350,VibrationEffect.DEFAULT_AMPLITUDE));error=false}catch(_:Exception){error=true}}
+            if(error)Supporting(copy(R.string.status_error))
         }
         "accelerometer","gyroscope","light_sensor","proximity","magnetometer"->SensorCheck(id)
         "charging"->{
