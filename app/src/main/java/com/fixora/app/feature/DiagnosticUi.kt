@@ -139,8 +139,11 @@ private val stateNames = mapOf(
 }
 @Composable fun FactRow(fact: DiagnosticEntity, language: Locale) {
     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(metricNames[fact.testId]?.let { copy(it) } ?: fact.testId, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        Text(displayValue(fact), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        Text((metricNames[fact.testId] ?: inspectionLabels[fact.testId.removePrefix("inspection_")])?.let { copy(it) } ?: fact.testId, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        if(fact.testId.startsWith("inspection_")) {
+            Text(inspectionStatus(fact.status),style=MaterialTheme.typography.bodyLarge,color=MaterialTheme.colorScheme.onSurface)
+            fact.textValue?.let{Supporting(it)}
+        } else Text(displayValue(fact), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
         val status = when (fact.status) {
             "NORMAL" -> R.string.status_normal
             "REVIEW" -> R.string.status_review
@@ -150,7 +153,7 @@ private val stateNames = mapOf(
             "SKIPPED" -> R.string.status_skipped
             else -> R.string.status_error
         }
-        Text(copy(status), style = MaterialTheme.typography.labelMedium,
+        if(!fact.testId.startsWith("inspection_")) Text(copy(status), style = MaterialTheme.typography.labelMedium,
             color = if (fact.status in setOf("ISSUE","ERROR","REVIEW")) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
         Supporting(copy(R.string.reading_source, fact.source))
         Supporting(copy(R.string.reading_observed, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM, language).format(Date(fact.observedAt))))

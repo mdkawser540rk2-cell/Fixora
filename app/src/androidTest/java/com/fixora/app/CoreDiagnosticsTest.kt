@@ -68,7 +68,7 @@ class CoreDiagnosticsTest {
             legacy.execSQL("INSERT INTO diagnostic_results VALUES('old-result','old','battery','NORMAL','AUTOMATIC',2,50,'%', 'legacy',NULL,'[]',1)")
             legacy.version=1
         }
-        val db=Room.databaseBuilder(context,FixoraDb::class.java,name).addMigrations(MIGRATION_1_2).build()
+        val db=Room.databaseBuilder(context,FixoraDb::class.java,name).addMigrations(MIGRATION_1_2,MIGRATION_2_3).build()
         try {
             val dao=db.scanDao()
             assertEquals("old",dao.observeReports().first().single().id)

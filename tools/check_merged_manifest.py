@@ -2,7 +2,7 @@
 """Inspect actual packaged manifest (not a substitute for dependency vulnerability scanning)."""
 import sys, xml.etree.ElementTree as ET
 m=ET.parse(sys.argv[1]).getroot(); n='{http://schemas.android.com/apk/res/android}'; pkg=m.get('package')
-allowed={pkg+'.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'}
+allowed={pkg+'.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION','android.permission.CAMERA','android.permission.RECORD_AUDIO','android.permission.VIBRATE','android.permission.USE_BIOMETRIC','android.permission.USE_FINGERPRINT'}
 for p in m:
     if p.tag.startswith('uses-permission'):
         name=p.get(n+'name'); assert name in allowed, f'Unexpected permission {name}'

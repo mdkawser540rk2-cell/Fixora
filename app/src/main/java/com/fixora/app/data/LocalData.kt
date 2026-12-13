@@ -28,8 +28,8 @@ interface ScanDao {
         insertScan(scan); insertResults(results)
     }
 }
-@Database(entities = [ScanEntity::class, DiagnosticEntity::class], version = 2, exportSchema = true)
-abstract class FixoraDb : RoomDatabase() { abstract fun scanDao(): ScanDao }
+@Database(entities = [ScanEntity::class, DiagnosticEntity::class, InspectionEntity::class, InspectionStepEntity::class], version = 3, exportSchema = true)
+abstract class FixoraDb : RoomDatabase() { abstract fun scanDao(): ScanDao; abstract fun inspectionDao(): InspectionDao }
 val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE diagnostic_results ADD COLUMN textValue TEXT")

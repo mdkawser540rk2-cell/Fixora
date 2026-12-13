@@ -85,10 +85,11 @@ from pathlib import Path
 import re
 s = Path("emulator-evidence/instrumentation.txt").read_text()
 count = re.search(r'(?m)^OK \((\d+) tests?\)\s*$', s)
-assert count and int(count.group(1)) >= 8, "Required tests missing or failed"
+assert count and int(count.group(1)) >= 10, "Required tests missing or failed"
 assert re.search(r'(?m)^INSTRUMENTATION_CODE: -1\s*$', s), "Instrumentation did not complete"
 assert not re.search(r'(?m)^INSTRUMENTATION_STATUS_CODE: -(?:1|2|3|4)\s*$|FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED', s), "Failed or skipped instrumentation test"
 assert "test=actualUriMetadataAndExplicitConfirmation" in s and "test=revokedReadOnlyDirectoryAndChangedDocumentAreBlocked" in s, "Required selected file tests absent"
+assert "test=migrateV2AndReopenInspectionDraft" in s and "test=inspectionUiManualSkipAndPermissionGate" in s
 print("Instrumentation passed:", count.group(1), "tests")
 PY
 timeout -k 3s 15s adb shell cmd connectivity airplane-mode disable
@@ -99,7 +100,7 @@ for language in bn en; do
     test -s "emulator-evidence/$file"
   done
 done
-for file in core-home.png core-results.png; do
+for file in core-home.png core-results.png inspection-draft.png inspection-permission.png; do
   timeout -k 3s 20s adb exec-out run-as com.fixora.app.debug cat "files/ui-evidence/$file" > "emulator-evidence/$file"
   test -s "emulator-evidence/$file"
 done
@@ -113,7 +114,7 @@ python3 - <<'PY'
 from pathlib import Path
 import struct, zlib
 root = Path("emulator-evidence")
-names = ["home-bn-dark.png", "home-bn-light.png", "home-en-dark.png", "home-en-light.png", "core-home.png", "core-results.png", "smoke.png"]
+names = ["home-bn-dark.png", "home-bn-light.png", "home-en-dark.png", "home-en-light.png", "core-home.png", "core-results.png", "inspection-draft.png", "inspection-permission.png", "smoke.png"]
 for name in names:
     data = (root / name).read_bytes()
     assert data[:8] == b'\x89PNG\r\n\x1a\n', f"{name}: not PNG"

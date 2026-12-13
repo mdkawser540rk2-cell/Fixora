@@ -1,3 +1,7 @@
+# V0.3.0 — hardware & inspection candidate
+- CameraX preview, manual hardware tests, local inspection draft and additive Room v3.
+- Verification pending; no physical hardware acceptance claim.
+
 # V0.2.0 — candidate, verification pending
 - Core diagnostics, cancellable scan, selected file metadata/confirmed deletion, immutable reports and additive Room migration.
 - Batch 01 accepted at 3fc67c9 (Run #21); production signing unchanged.

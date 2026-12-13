@@ -71,7 +71,8 @@ private enum class Tab(val route: String, val label: Int, val icon: Int) {
                 Rule()
                 NavHost(navController=nav,startDestination=Tab.HOME.route,modifier=Modifier.weight(1f)) {
                     composable(Tab.HOME.route) { Home(reports,{go(Tab.TESTS)},{go(Tab.REPORTS)},retryReports,scan,startScan,cancelScan) }
-                    composable(Tab.TESTS.route) { Tests(scan,startScan,cancelScan){go(Tab.REPORTS)} }
+                    composable(Tab.TESTS.route) { Tests(scan,startScan,cancelScan,{go(Tab.REPORTS)},{nav.navigate("inspection"){launchSingleTop=true}}) }
+                    composable("inspection") { InspectionScreen(onBack={nav.popBackStack()},onReports={go(Tab.REPORTS)}) }
                     composable(Tab.FIX.route) { FixCenter() }
                     composable(Tab.REPORTS.route) { Reports(reports,retryReports,prefs.language,loadDetails) }
                     composable(Tab.SETTINGS.route) { Settings(prefs,saving,error,onLanguage,onTheme,dismiss) }
@@ -93,7 +94,7 @@ private enum class Tab(val route: String, val label: Int, val icon: Int) {
     Rule(); SectionHeader(copy(R.string.recent)); when(reports) { is Load.Ready -> if(reports.value.isEmpty()) Supporting(copy(R.string.empty_reports)) else TextButton(onClick=openReports) { Text(copy(R.string.more_reports)) }; Load.Loading -> Supporting(copy(R.string.loading)); Load.Failed -> Supporting(copy(R.string.load_error)) }
 } }
 @Composable private fun DiagnosticRow(title: Int, body: Int, available: Boolean = false) { Column(Modifier.fillMaxWidth().padding(vertical=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(copy(title),style=MaterialTheme.typography.bodyLarge,fontWeight=FontWeight.Medium); Supporting(copy(body)); Text(copy(if(available) R.string.scan_group_ready else R.string.not_available),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) } }
-@Composable private fun Tests(scan: ScanUi, start: ()->Unit, cancel: ()->Unit, openReports: ()->Unit) { Page {
+@Composable private fun Tests(scan: ScanUi, start: ()->Unit, cancel: ()->Unit, openReports: ()->Unit, openInspection: ()->Unit) { Page {
     Heading(copy(R.string.tests),copy(R.string.tests_intro))
     Panel { ScanControls(scan,start,cancel,openReports); Supporting(copy(R.string.scan_notice)) }
     SectionHeader(copy(R.string.core_checks))
@@ -101,7 +102,7 @@ private enum class Tab(val route: String, val label: Int, val icon: Int) {
         DiagnosticRow(R.string.storage,R.string.storage_sub,true); Supporting(copy(R.string.scan_storage_note)); Rule()
         DiagnosticRow(R.string.device,R.string.device_sub,true); Supporting(copy(R.string.scan_display_note)) }
     Panel { SelectedFilesPanel() }
-    SectionHeader(copy(R.string.guided)); Column { DiagnosticRow(R.string.hardware,R.string.hardware_sub); Rule(); DiagnosticRow(R.string.network_apk,R.string.network_sub) }
+    SectionHeader(copy(R.string.guided)); Column { PrimaryAction(copy(R.string.inspection_title),onClick=openInspection); Supporting(copy(R.string.inspection_intro)); Rule(); DiagnosticRow(R.string.network_apk,R.string.network_sub) }
 } }
 @Composable private fun FixCenter() { Page { Heading(copy(R.string.fix),copy(R.string.fix_intro)); Panel { EmptyState(copy(R.string.fix_empty),copy(R.string.fix_body)) } } }
 @Composable private fun Reports(reports: Load<List<ScanEntity>>, retry: ()->Unit, language: Language, loadDetails: suspend (String)->List<DiagnosticEntity>) {
@@ -129,7 +130,7 @@ private enum class Tab(val route: String, val label: Int, val icon: Int) {
         }
     } else Page { Heading(copy(R.string.reports),copy(R.string.reports_intro)); when(reports) {
         Load.Loading -> Supporting(copy(R.string.loading)); Load.Failed -> Notice(copy(R.string.load_error),copy(R.string.retry),retry)
-        is Load.Ready -> if(reports.value.isEmpty()) Panel { EmptyState(copy(R.string.empty_reports),copy(R.string.empty_reports_body)) } else Column { reports.value.forEach { report -> Column(Modifier.padding(vertical=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(copy(if(report.state==ScanState.COMPLETE.name) R.string.complete else R.string.partial),style=MaterialTheme.typography.titleMedium); Supporting(copy(R.string.report_date, DateFormat.getDateTimeInstance(DateFormat.MEDIUM,DateFormat.SHORT,Locale.forLanguageTag(language.tag)).format(Date(report.endedAt ?: report.startedAt)))); Supporting(copy(R.string.report_coverage,report.coverage)); TextButton(onClick={selected=report.id},modifier=Modifier.heightIn(min=48.dp).testTag("report_details")) { Text(copy(R.string.report_details)) } }; Rule() } }
+        is Load.Ready -> if(reports.value.isEmpty()) Panel { EmptyState(copy(R.string.empty_reports),copy(R.string.empty_reports_body)) } else Column { reports.value.forEach { report -> Column(Modifier.padding(vertical=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(copy(if(report.kind=="inspection") R.string.inspection_title else if(report.state==ScanState.COMPLETE.name) R.string.complete else R.string.partial),style=MaterialTheme.typography.titleMedium); if(report.kind=="inspection"){Supporting(copy(if(report.state==ScanState.COMPLETE.name) R.string.complete else R.string.partial));report.deviceSummary?.let{Supporting(it)}}; Supporting(copy(R.string.report_date, DateFormat.getDateTimeInstance(DateFormat.MEDIUM,DateFormat.SHORT,Locale.forLanguageTag(language.tag)).format(Date(report.endedAt ?: report.startedAt)))); Supporting(copy(R.string.report_coverage,report.coverage)); TextButton(onClick={selected=report.id},modifier=Modifier.heightIn(min=48.dp).testTag("report_details")) { Text(copy(R.string.report_details)) } }; Rule() } }
     } }
 }
 @Composable private fun Choice(text: String, selected: Boolean, enabled: Boolean, tag: String, click: ()->Unit) { Row(Modifier.fillMaxWidth().heightIn(min=48.dp).testTag(tag).selectable(selected=selected,enabled=enabled,role=Role.RadioButton,onClick=click).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) { RadioButton(selected=selected,onClick=null,enabled=enabled); Text(text,style=MaterialTheme.typography.bodyLarge) } }

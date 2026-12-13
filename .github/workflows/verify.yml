@@ -41,7 +41,9 @@ jobs:
           test -s app/schemas/com.fixora.app.data.FixoraDb/2.json
           python3 -m json.tool app/schemas/com.fixora.app.data.FixoraDb/1.json > /dev/null
           python3 -m json.tool app/schemas/com.fixora.app.data.FixoraDb/2.json > /dev/null
-          git diff --exit-code -- app/schemas/com.fixora.app.data.FixoraDb/1.json
+          test -s app/schemas/com.fixora.app.data.FixoraDb/3.json
+          python3 -m json.tool app/schemas/com.fixora.app.data.FixoraDb/3.json > /dev/null
+          git diff --exit-code -- app/schemas/com.fixora.app.data.FixoraDb/1.json app/schemas/com.fixora.app.data.FixoraDb/2.json
           echo '02fc3df4c1d5ad8b75406c0c327d690881a60fbe4358ab06ae56d1bec3494e84  app/schemas/com.fixora.app.data.FixoraDb/1.json' | sha256sum -c -
       - name: Dependency advisory audit (resolved Maven versions)
         run: |
@@ -52,7 +54,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: Fixora-V0.2.0-debug-evidence
+          name: Fixora-V0.3.0-debug-evidence
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/logs/
@@ -72,7 +74,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
   emulator:
-    if: ${{ always() && !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && (github.event_name == 'push' && github.ref == 'refs/heads/batch02-core-diagnostics' && contains(github.event.head_commit.message, '[emulator-only-run29]')))) && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/batch02-core-diagnostics'))) }}
+    if: ${{ always() && !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && (github.event_name == 'push' && github.ref == 'refs/heads/batch02-core-diagnostics' && contains(github.event.head_commit.message, '[emulator-only-run29]')))) && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/batch02-core-diagnostics' || github.ref == 'refs/heads/batch03-hardware-inspection'))) }}
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 35
