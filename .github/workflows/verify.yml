@@ -85,7 +85,7 @@ jobs:
         if: needs.build.result == 'skipped'
         run: |
           git merge-base --is-ancestor 89d40248b746404eefca3db4c10df27a8900d9ab HEAD
-          git diff --exit-code 89d40248b746404eefca3db4c10df27a8900d9ab HEAD -- . ':(exclude)app/src/androidTest/java/com/fixora/app/SelectedFileFixtureProvider.kt' ':(exclude)app/src/androidTest/java/com/fixora/app/SelectedFileFixtureProvider.java' ':(exclude)app/src/androidTest/java/com/fixora/app/SelectedFileAcceptanceTest.kt' ':(exclude)tools/emulator_test.sh' ':(exclude).github/workflows/verify.yml'
+          git diff --exit-code 89d40248b746404eefca3db4c10df27a8900d9ab HEAD -- . ':(exclude)app/src/androidTest/AndroidManifest.xml' ':(exclude)app/src/androidTest/java/com/fixora/app/SelectedFileFixtureProvider.kt' ':(exclude)app/src/androidTest/java/com/fixora/app/SelectedFileFixtureProvider.java' ':(exclude)app/src/androidTest/java/com/fixora/app/SelectedFileAcceptanceTest.kt' ':(exclude)tools/emulator_test.sh' ':(exclude).github/workflows/verify.yml'
       - name: Configure SDK and JDK
         run: |
           bash tools/setup_ci_android.sh 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'

@@ -5,8 +5,6 @@ import android.os.Bundle
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Process
-import android.os.SystemClock
-import java.io.File
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.fixora.app.feature.readPicked
@@ -22,21 +20,9 @@ class SelectedFileAcceptanceTest {
     private val context get() = instrumentation.targetContext
     private val uri get() = SelectedFileFixtureProvider.URI
 
+    private fun permission(flags: Int): Int = context.checkUriPermission(uri, Process.myPid(), Process.myUid(), flags)
     private fun fixture(method: String): Bundle {
         val control = SelectedFileFixtureProvider.CONTROL
-        fun hasControlGrant() = context.checkUriPermission(control, Process.myPid(), Process.myUid(),
-            Intent.FLAG_GRANT_READ_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED
-        // am instrument force-stops the target and clears temporary grants. Signal
-        // the host from the running test, then wait for a fresh, real Android grant.
-        if (!hasControlGrant()) {
-            val ready = File(context.filesDir, "saf-fixture-ready")
-            ready.writeText(Process.myPid().toString())
-            val deadline = SystemClock.elapsedRealtime() + 90_000L
-            while (!hasControlGrant() && SystemClock.elapsedRealtime() < deadline) {
-                Thread.sleep(100)
-            }
-        }
-        assertTrue("Fresh fixture control grant missing after instrumentation start", hasControlGrant())
         val result = checkNotNull(context.contentResolver.call(control, method, null, null)) {
             "Missing fixture response: $method"
         }
@@ -45,7 +31,11 @@ class SelectedFileAcceptanceTest {
     }
 
     @Test fun actualUriMetadataAndExplicitConfirmation() = runBlocking {
-        assertTrue(fixture("reset").getBoolean("exists"))
+        val initial = fixture("reset")
+        assertTrue(initial.getBoolean("exists"))
+        assertTrue(initial.getBoolean("read_granted"))
+        assertTrue(initial.getBoolean("write_granted"))
+        assertEquals(PackageManager.PERMISSION_GRANTED, permission(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
         try {
             val selected=readPicked(context,uri)
             assertFalse(selected.failed)
@@ -57,18 +47,29 @@ class SelectedFileAcceptanceTest {
             assertEquals(13L,readPicked(context,uri).size)
             assertTrue(deletePicked(context,selected,confirmed=true))
             assertTrue(readPicked(context,uri).failed)
+            assertFalse(fixture("state").getBoolean("exists"))
         } finally { fixture("cleanup") }
     }
 
     @Test fun revokedReadOnlyDirectoryAndChangedDocumentAreBlocked() = runBlocking {
-        fixture("reset")
+        val initial = fixture("reset")
+        assertTrue(initial.getBoolean("read_granted") && initial.getBoolean("write_granted"))
+        assertEquals(PackageManager.PERMISSION_GRANTED, permission(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
         try {
             val selected=readPicked(context,uri)
             assertFalse(selected.failed)
-            fixture("revoke")
+            val revoked = fixture("revoke")
+            assertFalse(revoked.getBoolean("read_granted"))
+            assertFalse(revoked.getBoolean("write_granted"))
+            assertEquals(PackageManager.PERMISSION_DENIED, permission(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            assertEquals(PackageManager.PERMISSION_DENIED, permission(Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
             assertTrue(readPicked(context,uri).failed)
             assertFalse(deletePicked(context,selected,true))
-            fixture("readOnly")
+            val readGrant = fixture("readOnly")
+            assertTrue(readGrant.getBoolean("read_granted"))
+            assertFalse(readGrant.getBoolean("write_granted"))
+            assertEquals(PackageManager.PERMISSION_GRANTED, permission(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            assertEquals(PackageManager.PERMISSION_DENIED, permission(Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
             val readOnly=readPicked(context,uri)
             assertFalse(readOnly.failed)
             assertFalse(readOnly.deletable)

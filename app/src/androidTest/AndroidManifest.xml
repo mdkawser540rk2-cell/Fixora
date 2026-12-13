@@ -3,10 +3,14 @@
         <!-- Test APK only. Fixture has no access to production or user documents. -->
         <provider android:name="com.fixora.app.SelectedFileFixtureProvider"
             android:authorities="com.fixora.app.debug.test.fixture.documents"
-            android:exported="true" android:grantUriPermissions="true">
+            android:exported="true" android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
             <intent-filter>
                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
             </intent-filter>
         </provider>
+        <provider android:name="com.fixora.app.SelectedFileFixtureProvider$Control"
+            android:authorities="com.fixora.app.debug.test.fixture.control"
+            android:exported="true" />
     </application>
 </manifest>
