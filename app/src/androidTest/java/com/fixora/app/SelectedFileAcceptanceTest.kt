@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Process
+import android.os.SystemClock
+import java.io.File
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.fixora.app.feature.readPicked
@@ -22,9 +24,19 @@ class SelectedFileAcceptanceTest {
 
     private fun fixture(method: String): Bundle {
         val control = SelectedFileFixtureProvider.CONTROL
-        assertEquals("Shell bootstrap must grant only the separate fixture control URI",
-            PackageManager.PERMISSION_GRANTED,
-            context.checkUriPermission(control, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        fun hasControlGrant() = context.checkUriPermission(control, Process.myPid(), Process.myUid(),
+            Intent.FLAG_GRANT_READ_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED
+        // am instrument force-stops the target and clears temporary grants. Signal
+        // the host from the running test, then wait for a fresh, real Android grant.
+        if (!hasControlGrant()) {
+            val ready = File(context.filesDir, "saf-fixture-ready")
+            ready.writeText(Process.myPid().toString())
+            val deadline = SystemClock.elapsedRealtime() + 90_000L
+            while (!hasControlGrant() && SystemClock.elapsedRealtime() < deadline) {
+                Thread.sleep(100)
+            }
+        }
+        assertTrue("Fresh fixture control grant missing after instrumentation start", hasControlGrant())
         val result = checkNotNull(context.contentResolver.call(control, method, null, null)) {
             "Missing fixture response: $method"
         }

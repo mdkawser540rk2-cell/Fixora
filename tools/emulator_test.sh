@@ -11,9 +11,11 @@ mkdir -p "$ANDROID_AVD_HOME"
 name=fixora_api35
 emu="$ANDROID_HOME/emulator/emulator"
 pid=""
+instrument_pid=""
 cleanup() {
   rc=$?
   trap - EXIT
+  if [[ -n "$instrument_pid" ]]; then kill "$instrument_pid" 2>/dev/null || true; fi
   timeout -k 3s 10s adb devices -l >emulator-evidence/adb-devices.txt 2>&1 || true
   if [[ "$(timeout -k 2s 5s adb get-state 2>/dev/null || true)" == device ]]; then
     timeout -k 3s 15s adb logcat -d >emulator-evidence/logcat.txt 2>&1 || true
@@ -75,9 +77,36 @@ test "$(timeout -k 3s 10s adb shell settings get global airplane_mode_on | tr -d
 timeout -k 3s 30s adb shell content call --uri content://com.fixora.app.debug.test.fixture.documents --method reset 2>&1 | tee emulator-evidence/fixture-preflight.txt
 grep -q 'fixture_ok=true' emulator-evidence/fixture-preflight.txt
 timeout -k 3s 30s adb shell content call --uri content://com.fixora.app.debug.test.fixture.documents --method cleanup | tee -a emulator-evidence/fixture-preflight.txt
-# Cleanup removes test document grants, not the separate read-only control grant.
-# Instrumentation calls the test provider via typed ContentResolver IPC.
-timeout -k 5s 8m adb shell am instrument -w -r com.fixora.app.debug.test/androidx.test.runner.AndroidJUnitRunner | tee emulator-evidence/instrumentation.txt
+# Instrumentation force-stops the target and revokes preflight grants (Run 31).
+# Bootstrap the grant only after the live test process explicitly signals readiness.
+timeout -k 3s 15s adb shell run-as com.fixora.app.debug rm -f files/saf-fixture-ready
+timeout -k 5s 8m adb shell am instrument -w -r com.fixora.app.debug.test/androidx.test.runner.AndroidJUnitRunner >emulator-evidence/instrumentation.txt 2>&1 &
+instrument_pid=$!
+ready_deadline=$((SECONDS + 360))
+ready_pid=""
+while (( SECONDS < ready_deadline )); do
+  if ! kill -0 "$instrument_pid" 2>/dev/null; then
+    cat emulator-evidence/instrumentation.txt
+    echo "Instrumentation exited before SAF readiness"; exit 1
+  fi
+  ready_pid="$(timeout -k 2s 5s adb exec-out run-as com.fixora.app.debug cat files/saf-fixture-ready 2>/dev/null | tr -d '\r\n' || true)"
+  if [[ "$ready_pid" =~ ^[0-9]+$ ]]; then
+    live_pid="$(timeout -k 2s 5s adb shell pidof com.fixora.app.debug | tr -d '\r' || true)"
+    if [[ " $live_pid " == *" $ready_pid "* ]]; then break; fi
+  fi
+  ready_pid=""
+  sleep 1
+done
+test -n "$ready_pid" || { echo "SAF readiness deadline exceeded"; cat emulator-evidence/instrumentation.txt; exit 1; }
+echo "Instrumentation target PID $ready_pid ready; granting fixture control now" | tee emulator-evidence/fixture-runtime-grant.txt
+timeout -k 3s 30s adb shell content call --uri content://com.fixora.app.debug.test.fixture.documents --method reset 2>&1 | tee -a emulator-evidence/fixture-runtime-grant.txt
+grep -q 'fixture_ok=true' emulator-evidence/fixture-runtime-grant.txt
+# Keep the full instrumentation output, including failures, without hiding its exit status.
+instrument_rc=0
+wait "$instrument_pid" || instrument_rc=$?
+instrument_pid=""
+cat emulator-evidence/instrumentation.txt
+test "$instrument_rc" = 0
 python3 - <<'PY'
 from pathlib import Path
 import re
